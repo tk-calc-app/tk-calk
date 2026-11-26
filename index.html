@@ -310,6 +310,7 @@
     .result-hero.hero-good { background: linear-gradient(135deg, #16a34a, #15803d); }
     .result-hero.hero-warn { background: linear-gradient(135deg, #d97706, #b45309); }
     .result-hero.hero-bad { background: linear-gradient(135deg, #dc2626, #991b1b); }
+    .result-hero.hero-info { background: linear-gradient(135deg, #0284c7, #1d4ed8); }
     .result-hero .label { font-size: 12.5px; opacity: 0.9; }
     .result-hero .amount {
       font-size: 27px;
@@ -336,6 +337,7 @@
     .banner.good { background: var(--green-bg); color: var(--green); }
     .banner.bad { background: var(--red-bg); color: var(--red); }
     .banner.warn { background: var(--amber-bg); color: var(--amber); }
+    .banner.info { background: var(--primary-soft); color: var(--primary); }
 
     .split-grid {
       display: grid;
@@ -1992,7 +1994,7 @@
       const rawDiff = totalFactHours - personalNorm;
 
       const hero = document.getElementById("survHero");
-      hero.classList.remove("hero-good", "hero-warn", "hero-bad");
+      hero.classList.remove("hero-good", "hero-warn", "hero-bad", "hero-info");
       let diffLabel = "";
       if (Math.abs(balance) < 0.01) {
         hero.classList.add("hero-good");
@@ -2001,7 +2003,7 @@
         hero.classList.add(balance > 120 ? "hero-bad" : "hero-warn");
         diffLabel = `Переработка: +${fmt(balance, 1)} ч`;
       } else {
-        hero.classList.add("hero-warn");
+        hero.classList.add("hero-info");
         diffLabel = `Недоработка: ${fmt(balance, 1)} ч`;
       }
 
@@ -2029,7 +2031,7 @@
         warn.className = "banner warn";
         warn.textContent = `Сверхурочные ${fmt(balance, 1)} ч оплачиваются по ст. 152 ТК РФ: первые 2 часа — не менее ×1,5, остальные — не менее ×2. Праздничные ${fmt(holidayHours, 1)} ч учтены отдельно (ст. 153 ТК РФ).`;
       } else if (balance < -0.01) {
-        warn.className = "banner warn";
+        warn.className = "banner info";
         warn.textContent = `Недоработка ${fmt(Math.abs(balance), 1)} ч. По ст. 155 ТК РФ, если график составил работодатель, недоработка по вине работодателя оплачивается не ниже среднего заработка.`;
       } else {
         warn.className = "banner good";
