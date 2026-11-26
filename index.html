@@ -386,6 +386,23 @@
       cursor: pointer;
       user-select: none;
     }
+    details.inline-spoiler {
+      margin-top: 12px;
+      background: var(--surface-2);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+    details.inline-spoiler summary {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--primary);
+      cursor: pointer;
+      user-select: none;
+    }
+    details.inline-spoiler[open] summary {
+      margin-bottom: 10px;
+    }
     .steps {
       margin-top: 10px;
       padding-top: 10px;
@@ -888,6 +905,24 @@
             <div class="field-label"><span>Использовано дней отпуска за всё время</span></div>
             <input type="number" id="sevUsedDays" value="28" min="0" step="1" oninput="calcAll()" />
           </div>
+          <details class="inline-spoiler" id="sevExclSpoiler">
+            <summary>Были прогулы, отпуск за свой счёт или по уходу?</summary>
+            <div class="grid-2">
+              <div class="field">
+                <div class="field-label"><span>За свой счёт (дней)</span></div>
+                <input type="number" id="sevUnpaidDays" value="0" min="0" step="1" oninput="calcAll()" />
+                <div class="hint" id="sevUnpaidHint">Свыше 14 дн. в рабочем году</div>
+              </div>
+              <div class="field">
+                <div class="field-label"><span>Прогулы, по уходу и др.</span></div>
+                <input type="number" id="sevOtherExclDays" value="0" min="0" step="1" oninput="calcAll()" />
+                <div class="hint">Вычитаются все дни сразу</div>
+              </div>
+            </div>
+            <div class="hint" id="sevExclTotalHint" style="margin-top:8px;">
+              Лимит 14 дн. за свой счёт действует на каждый рабочий год отдельно (ст. 121 ТК РФ).
+            </div>
+          </details>
         </div>
 
         <div id="sevDaysBlock" class="hidden">
@@ -907,7 +942,7 @@
       <div class="banner warn hidden" id="sevNoteBanner"></div>
 
       <details class="breakdown">
-        <summary>Как это посчитано? (ст. 127 ТК РФ)</summary>
+        <summary>Как это посчитано? (ст. 121, 127 ТК РФ)</summary>
         <div class="steps" id="sevSteps"></div>
       </details>
     </section>
@@ -1741,30 +1776,69 @@
 
       let unusedDays = 0, detailLine = "", extraNotice = "";
 
+      let excludedDaysForSummary = 0;
       if (state.sevMode === "dates") {
         const hire = parseISO(document.getElementById("sevHire").value);
         const fire = parseISO(document.getElementById("sevFire").value);
         const used = parseFloat(document.getElementById("sevUsedDays").value) || 0;
+        const unpaidDays = Math.max(0, Math.round(parseFloat(document.getElementById("sevUnpaidDays").value) || 0));
+        const otherExclDays = Math.max(0, Math.round(parseFloat(document.getElementById("sevOtherExclDays").value) || 0));
+        const unpaidExcluded = Math.max(0, unpaidDays - 14);
+        const excludedDays = unpaidExcluded + otherExclDays;
+        excludedDaysForSummary = excludedDays;
+
+        const unpaidHint = document.getElementById("sevUnpaidHint");
+        if (unpaidDays === 0) {
+          unpaidHint.textContent = "Свыше 14 дн. в рабочем году";
+          unpaidHint.className = "hint";
+        } else if (unpaidDays <= 14) {
+          unpaidHint.textContent = "До 14 дн. — входят в стаж (0 дн. искл.)";
+          unpaidHint.className = "hint";
+        } else {
+          unpaidHint.textContent = `Исключится: ${unpaidExcluded} дн. (${unpaidDays} − 14)`;
+          unpaidHint.className = "hint warn";
+        }
+
+        const totalHint = document.getElementById("sevExclTotalHint");
+        if (excludedDays > 0) {
+          totalHint.textContent = `Итого исключено из стажа: ${excludedDays} дн. Лимит 14 дн. за свой счёт действует на каждый рабочий год отдельно (ст. 121 ТК РФ).`;
+        } else {
+          totalHint.textContent = "Лимит 14 дн. за свой счёт действует на каждый рабочий год отдельно (ст. 121 ТК РФ).";
+        }
+
         if (!hire || !fire || fire < hire) {
           document.getElementById("sevNetOut").textContent = "—";
           document.getElementById("sevMetaOut").textContent = "Проверьте даты приёма и увольнения";
           return;
         }
-        let fullMonths = (fire.getFullYear() - hire.getFullYear()) * 12 + (fire.getMonth() - hire.getMonth());
-        let remDays = fire.getDate() - hire.getDate() + 1;
-        if (remDays < 0) {
-          fullMonths--;
-          remDays += new Date(fire.getFullYear(), fire.getMonth(), 0).getDate();
-        }
-        const roundedMonths = remDays >= 15 ? fullMonths + 1 : fullMonths;
-        const fullYears = Math.floor(roundedMonths / 12);
-        const tailMonths = roundedMonths % 12;
-        const earnedDays = fullYears * 28 + (tailMonths >= 11 ? 28 : tailMonths * (28 / 12));
-        if (tailMonths === 11) {
-          extraNotice = "Сработало правило 11 месяцев: за 11 отработанных месяцев последнего года начислены полные 28 дней.";
+        const effectiveHire = addDays(hire, excludedDays);
+        let fullMonths = 0, remDays = 0, roundedMonths = 0, earnedDays = 0;
+        if (effectiveHire <= fire) {
+          fullMonths = (fire.getFullYear() - effectiveHire.getFullYear()) * 12 + (fire.getMonth() - effectiveHire.getMonth());
+          remDays = fire.getDate() - effectiveHire.getDate() + 1;
+          if (remDays < 0) {
+            fullMonths--;
+            remDays += new Date(fire.getFullYear(), fire.getMonth(), 0).getDate();
+          }
+          const daysInFireMonth = new Date(fire.getFullYear(), fire.getMonth() + 1, 0).getDate();
+          if (remDays >= daysInFireMonth) {
+            fullMonths++;
+            remDays -= daysInFireMonth;
+          }
+          roundedMonths = remDays >= 15 ? fullMonths + 1 : fullMonths;
+          const fullYears = Math.floor(roundedMonths / 12);
+          const tailMonths = roundedMonths % 12;
+          earnedDays = fullYears * 28 + (tailMonths >= 11 ? 28 : tailMonths * (28 / 12));
+          if (tailMonths === 11) {
+            extraNotice = "Сработало правило 11 месяцев: за 11 отработанных месяцев последнего года начислены полные 28 дней.";
+          }
         }
         unusedDays = earnedDays - used;
-        detailLine = `Стаж: ${fullMonths} мес. ${remDays} дн. (округлено до ${roundedMonths} мес.) · Накоплено: ${fmt(earnedDays, 2)} дн. · Использовано: ${used} дн.`;
+        const exclParts = [];
+        if (unpaidExcluded > 0) exclParts.push(`за свой счёт сверх 14 дн.: ${unpaidExcluded} дн.`);
+        if (otherExclDays > 0) exclParts.push(`прогулы/уход и др.: ${otherExclDays} дн.`);
+        const exclNote = excludedDays > 0 ? ` (исключено ${excludedDays} дн. по ст. 121 ТК РФ: ${exclParts.join(", ")})` : "";
+        detailLine = `Отпускной стаж${exclNote}: ${fullMonths} мес. ${remDays} дн. (округлено до ${roundedMonths} мес.) · Накоплено: ${fmt(earnedDays, 2)} дн. · Использовано: ${used} дн.`;
       } else {
         unusedDays = parseFloat(document.getElementById("sevManualDays").value) || 0;
         detailLine = `Указанный остаток отпуска: ${fmt(unusedDays, 2)} дн.`;
@@ -1801,8 +1875,10 @@
       ].map(s => `<div>${s}</div>`).join("");
 
       if (state.tab === "sev") {
+        const exclLine = excludedDaysForSummary > 0 ? `• Исключено из стажа (ст. 121 ТК РФ): ${excludedDaysForSummary} дн.\n` : "";
         state.lastSummaryText =
           `Компенсация при увольнении:\n` +
+          exclLine +
           `• Остаток отпуска: ${fmt(unusedDays, 2)} дн.\n` +
           `• На руки: ${fmt(compNet, 2)} ₽ (до НДФЛ: ${fmt(compGross, 2)} ₽)`;
       }
