@@ -1,0 +1,2204 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Калькулятор ТК РФ и СУРВ (2026–2027)</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #111827;
+      --text-muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: rgba(37, 99, 235, 0.12);
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --green-border: #86efac;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --purple: #7e22ce;
+      --purple-bg: #f3e8ff;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --primary: #3b82f6;
+      --primary-hover: #60a5fa;
+      --primary-soft: rgba(59, 130, 246, 0.2);
+      --green: #4ade80;
+      --green-bg: rgba(34, 197, 94, 0.14);
+      --green-border: rgba(74, 222, 128, 0.35);
+      --red: #f87171;
+      --red-bg: rgba(239, 68, 68, 0.16);
+      --amber: #fbbf24;
+      --amber-bg: rgba(245, 158, 11, 0.16);
+      --purple: #c084fc;
+      --purple-bg: rgba(168, 85, 247, 0.18);
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 84px;
+    }
+
+    .app {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 12px 14px;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), #1d4ed8);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .title-wrap h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .title-wrap p {
+      margin: 1px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .seg {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 2px;
+    }
+    .seg button {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .seg button.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr) 44px;
+      gap: 5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 9px 4px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: 0.15s;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .mode-bar {
+      display: flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      margin-bottom: 12px;
+    }
+    .mode-bar button {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .mode-bar button.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .field { margin-bottom: 12px; }
+    .field:last-child { margin-bottom: 0; }
+    .field-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    input[type="number"], input[type="date"], select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.15s;
+      font-family: inherit;
+    }
+    textarea {
+      font-size: 14px;
+      font-weight: 400;
+      resize: vertical;
+      min-height: 82px;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 7px;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .chip:hover, .chip.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .max-btn {
+      flex-shrink: 0;
+      border: 1px solid var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 10px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+    .hint.warn { color: var(--amber); font-weight: 600; }
+
+    .result-hero {
+      background: linear-gradient(135deg, var(--primary), #1d4ed8);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .result-hero.hero-good { background: linear-gradient(135deg, #16a34a, #15803d); }
+    .result-hero.hero-warn { background: linear-gradient(135deg, #d97706, #b45309); }
+    .result-hero.hero-bad { background: linear-gradient(135deg, #dc2626, #991b1b); }
+    .result-hero .label { font-size: 12.5px; opacity: 0.9; }
+    .result-hero .amount {
+      font-size: 27px;
+      font-weight: 800;
+      margin: 4px 0 8px;
+      letter-spacing: -0.02em;
+    }
+    .result-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      font-size: 12.5px;
+      opacity: 0.95;
+    }
+
+    .banner {
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+    .banner.good { background: var(--green-bg); color: var(--green); }
+    .banner.bad { background: var(--red-bg); color: var(--red); }
+    .banner.warn { background: var(--amber-bg); color: var(--amber); }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .split-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+    }
+    .split-box.holiday-extended {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+    }
+    .split-box .s-title {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .split-box.holiday-extended .s-title { color: var(--green); }
+    .split-box .s-val {
+      font-size: 16.5px;
+      font-weight: 800;
+      margin: 3px 0 2px;
+    }
+    .split-box .s-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+    .split-box.holiday-extended .s-sub { color: var(--green); font-weight: 600; }
+
+    details.breakdown {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+    details.breakdown summary {
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+    }
+    .steps {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    .steps div { margin-bottom: 6px; }
+    .steps div:last-child { margin-bottom: 0; }
+    .steps strong { color: var(--text); }
+
+    /* Выгодные месяцы */
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .cal-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      cursor: pointer;
+      transition: transform 0.1s, border-color 0.15s;
+    }
+    .cal-item:active { transform: scale(0.98); }
+    .cal-item:hover { border-color: var(--primary); }
+    .cal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+    .cal-name { font-weight: 700; font-size: 14px; }
+    .badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .badge.good { background: var(--green-bg); color: var(--green); }
+    .badge.mid { background: var(--amber-bg); color: var(--amber); }
+    .badge.bad { background: var(--red-bg); color: var(--red); }
+    .cal-info { font-size: 12px; color: var(--text-muted); }
+
+    /* СУРВ Календарь смен */
+    .surv-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .surv-nav-title { font-size: 15px; font-weight: 700; }
+    .surv-nav button {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      width: 34px;
+      height: 32px;
+      border-radius: 9px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .weekdays-row {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-bottom: 4px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+    .day-cell {
+      aspect-ratio: 1 / 1.08;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      user-select: none;
+      transition: transform 0.08s;
+      padding: 2px;
+    }
+    .day-cell:active { transform: scale(0.94); }
+    .day-cell.empty { background: transparent; border: none; cursor: default; }
+    .day-cell .d-num { font-size: 13px; font-weight: 700; line-height: 1.1; }
+    .day-cell .d-tag { font-size: 9.5px; font-weight: 700; margin-top: 2px; line-height: 1; }
+    .day-cell.is-work { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+    .day-cell.is-holiday-work { background: var(--red-bg); border-color: var(--red); color: var(--red); }
+    .day-cell.is-vac { background: var(--green-bg); border-color: var(--green); color: var(--green); }
+    .day-cell.is-sick { background: var(--amber-bg); border-color: var(--amber); color: var(--amber); }
+    .day-cell.is-extra { background: var(--purple-bg); border-color: var(--purple); color: var(--purple); }
+    .day-cell.is-off-holiday .d-num { color: var(--red); }
+    .day-cell.is-manual::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .legend span { display: inline-flex; align-items: center; gap: 4px; }
+    .dot { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
+
+    /* Обратная связь и донат */
+    .action-btn {
+      width: 100%;
+      border: none;
+      border-radius: 11px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: opacity 0.15s;
+    }
+    .action-btn:hover { opacity: 0.92; }
+    .action-btn.primary { background: var(--primary); color: #fff; }
+    .action-btn.donate { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; }
+
+    .donate-amounts {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin: 10px 0 12px;
+    }
+    .donate-chip {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 4px;
+      border-radius: 9px;
+      cursor: pointer;
+      text-align: center;
+    }
+    .donate-chip.active {
+      border-color: #ea580c;
+      background: rgba(234, 88, 12, 0.12);
+      color: #ea580c;
+    }
+
+    .footer-note {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 10px;
+      padding: 0 8px;
+    }
+
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      justify-content: center;
+      z-index: 50;
+    }
+    .copy-btn {
+      width: 100%;
+      max-width: 492px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 14.5px;
+      font-weight: 700;
+      padding: 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .copy-btn:hover { background: var(--primary-hover); }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 76px;
+      transform: translateX(-50%) translateY(20px);
+      background: #111827;
+      color: #f9fafb;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 100;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="brand">
+        <div class="brand-icon">₽</div>
+        <div class="title-wrap">
+          <h1>Калькулятор ТК РФ</h1>
+          <p id="headerSubtitle">Нормы и СУРВ 2027</p>
+        </div>
+      </div>
+      <div class="header-controls">
+        <div class="seg" role="group" aria-label="Выбор года">
+          <button type="button" id="yr2026" onclick="setYear(2026)">2026</button>
+          <button type="button" id="yr2027" onclick="setYear(2027)">2027</button>
+        </div>
+        <button type="button" class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Сменить тему">🌙</button>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="vac" onclick="switchTab('vac')">Отпуск</button>
+      <button class="tab-btn" data-tab="sick" onclick="switchTab('sick')">Больн.</button>
+      <button class="tab-btn" data-tab="sev" onclick="switchTab('sev')">Увольн.</button>
+      <button class="tab-btn" data-tab="surv" onclick="switchTab('surv')">СУРВ</button>
+      <button class="tab-btn" data-tab="support" onclick="switchTab('support')" title="Обратная связь и поддержка">☕</button>
+    </div>
+
+    <!-- === ОТПУСКНЫЕ + ВЫГОДНЫЕ МЕСЯЦЫ === -->
+    <section id="tab-vac">
+      <div class="mode-bar">
+        <button type="button" id="vacSubCalcBtn" class="active" onclick="setVacSubTab('calc')">Расчёт отпускных</button>
+        <button type="button" id="vacSubCalBtn" onclick="setVacSubTab('cal')">Выгодные месяцы</button>
+      </div>
+
+      <div id="vacSubCalc">
+        <div class="card">
+          <div class="mode-bar">
+            <button type="button" class="income-mode-net" onclick="setIncomeMode('net')">На руки (чистыми)</button>
+            <button type="button" class="income-mode-gross" onclick="setIncomeMode('gross')">До вычета (НДФЛ)</button>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <div class="field-label"><span>Средний доход / мес</span></div>
+              <input type="number" id="vacIncome" value="85000" min="0" step="1000" oninput="calcAll()" />
+              <div class="hint" id="vacIncomeHint"></div>
+            </div>
+            <div class="field">
+              <div class="field-label"><span>Ставка НДФЛ</span></div>
+              <select id="vacNdfl" onchange="syncNdfl(this.value)">
+                <option value="13">13% (до 2,4 млн/год)</option>
+                <option value="15">15% (2,4–5 млн/год)</option>
+                <option value="18">18% (5–20 млн/год)</option>
+                <option value="20">20% (20–50 млн/год)</option>
+                <option value="22">22% (свыше 50 млн)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top:10px;">
+            <div class="field">
+              <div class="field-label"><span>Дата начала отпуска</span></div>
+              <input type="date" id="vacStart" onchange="calcAll()" />
+            </div>
+            <div class="field">
+              <div class="field-label"><span>Количество дней</span></div>
+              <input type="number" id="vacDays" value="14" min="1" max="120" step="1" oninput="calcAll()" />
+            </div>
+          </div>
+
+          <div class="chips">
+            <button type="button" class="chip" onclick="setVacDays(7)">7 дн.</button>
+            <button type="button" class="chip" onclick="setVacDays(14)">14 дн.</button>
+            <button type="button" class="chip" onclick="setVacDays(28)">28 дн.</button>
+          </div>
+        </div>
+
+        <div class="result-hero">
+          <div class="label">Отпускные на руки (после НДФЛ)</div>
+          <div class="amount" id="vacNetOut">0 ₽</div>
+          <div class="result-meta" id="vacMetaOut"></div>
+        </div>
+
+        <div class="banner" id="vacCompareBanner"></div>
+
+        <div class="split-grid">
+          <div class="split-box" id="vacEndBox">
+            <div class="s-title">Отпуск по</div>
+            <div class="s-val" id="vacEndOut">—</div>
+            <div class="s-sub" id="vacEndSub">—</div>
+          </div>
+          <div class="split-box">
+            <div class="s-title">Выход на работу</div>
+            <div class="s-val" id="vacReturnOut">—</div>
+            <div class="s-sub" id="vacReturnSub">—</div>
+          </div>
+        </div>
+
+        <details class="breakdown">
+          <summary>Как это посчитано? (ст. 139, 120 ТК РФ)</summary>
+          <div class="steps" id="vacSteps"></div>
+        </details>
+      </div>
+
+      <div id="vacSubCal" class="hidden">
+        <div class="card">
+          <div class="field-label" style="margin-bottom:6px;">
+            <span id="calTitle">Выгодные месяцы для отпуска</span>
+            <span id="calTotalWorkDays"></span>
+          </div>
+          <div class="hint" style="margin-top:0; margin-bottom:10px;">
+            Нажмите на любой месяц, чтобы открыть расчёт 14-дневного отпуска в этом месяце.
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+        </div>
+        <div class="card" id="calHolidayNotes" style="font-size:12.5px; color:var(--text-muted);"></div>
+      </div>
+    </section>
+
+    <!-- === БОЛЬНИЧНЫЙ === -->
+    <section id="tab-sick" class="hidden">
+      <div class="card">
+        <div class="mode-bar">
+          <button type="button" class="income-mode-net" onclick="setIncomeMode('net')">На руки (чистыми)</button>
+          <button type="button" class="income-mode-gross" onclick="setIncomeMode('gross')">До вычета (НДФЛ)</button>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <div class="field-label"><span>Начало болезни</span></div>
+            <input type="date" id="sickStart" onchange="onSickDatesChange()" />
+          </div>
+          <div class="field">
+            <div class="field-label"><span>Окончание</span></div>
+            <input type="date" id="sickEnd" onchange="calcAll()" />
+          </div>
+        </div>
+
+        <div class="chips" style="margin-bottom:12px;">
+          <button type="button" class="chip" onclick="setSickDuration(5)">5 дн.</button>
+          <button type="button" class="chip" onclick="setSickDuration(7)">7 дн.</button>
+          <button type="button" class="chip" onclick="setSickDuration(10)">10 дн.</button>
+          <button type="button" class="chip" onclick="setSickDuration(14)">14 дн.</button>
+        </div>
+
+        <div class="field">
+          <div class="field-label"><span id="sickY1Label">Доход за 2025 год</span></div>
+          <div class="input-row">
+            <input type="number" id="sickY1" value="960000" min="0" step="10000" oninput="calcAll()" />
+            <button type="button" class="max-btn" onclick="fillSickMax(1)">Макс</button>
+          </div>
+          <div class="hint" id="sickY1Hint"></div>
+        </div>
+
+        <div class="field">
+          <div class="field-label"><span id="sickY2Label">Доход за 2026 год</span></div>
+          <div class="input-row">
+            <input type="number" id="sickY2" value="1050000" min="0" step="10000" oninput="calcAll()" />
+            <button type="button" class="max-btn" onclick="fillSickMax(2)">Макс</button>
+          </div>
+          <div class="hint" id="sickY2Hint"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <div class="field-label"><span>Страховой стаж</span></div>
+            <select id="sickExp" onchange="calcAll()">
+              <option value="0.6">До 5 лет (60%)</option>
+              <option value="0.8">От 5 до 8 лет (80%)</option>
+              <option value="1" selected>8 лет и более (100%)</option>
+            </select>
+          </div>
+          <div class="field">
+            <div class="field-label"><span>Ставка НДФЛ</span></div>
+            <select id="sickNdfl" onchange="syncNdfl(this.value)">
+              <option value="13">13%</option>
+              <option value="15">15%</option>
+              <option value="18">18%</option>
+              <option value="20">20%</option>
+              <option value="22">22%</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="result-hero">
+        <div class="label">Больничный на руки (итого)</div>
+        <div class="amount" id="sickNetOut">0 ₽</div>
+        <div class="result-meta" id="sickMetaOut"></div>
+      </div>
+
+      <div class="split-grid">
+        <div class="split-box">
+          <div class="s-title">Работодатель (первые 3 дня)</div>
+          <div class="s-val" id="sickEmpNet">0 ₽</div>
+          <div class="s-sub" id="sickEmpGross">До НДФЛ: 0 ₽</div>
+        </div>
+        <div class="split-box">
+          <div class="s-title">СФР (с 4-го дня)</div>
+          <div class="s-val" id="sickSfrNet">0 ₽</div>
+          <div class="s-sub" id="sickSfrGross">До НДФЛ: 0 ₽</div>
+        </div>
+      </div>
+
+      <div class="banner warn hidden" id="sickMrotBanner"></div>
+
+      <details class="breakdown">
+        <summary>Как это посчитано? (ФЗ-255)</summary>
+        <div class="steps" id="sickSteps"></div>
+      </details>
+    </section>
+
+    <!-- === УВОЛЬНЕНИЕ === -->
+    <section id="tab-sev" class="hidden">
+      <div class="card">
+        <div class="mode-bar">
+          <button type="button" class="income-mode-net" onclick="setIncomeMode('net')">На руки (чистыми)</button>
+          <button type="button" class="income-mode-gross" onclick="setIncomeMode('gross')">До вычета (НДФЛ)</button>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <div class="field-label"><span>Средний доход / мес</span></div>
+            <input type="number" id="sevIncome" value="85000" min="0" step="1000" oninput="calcAll()" />
+            <div class="hint" id="sevIncomeHint"></div>
+          </div>
+          <div class="field">
+            <div class="field-label"><span>Ставка НДФЛ</span></div>
+            <select id="sevNdfl" onchange="syncNdfl(this.value)">
+              <option value="13">13%</option>
+              <option value="15">15%</option>
+              <option value="18">18%</option>
+              <option value="20">20%</option>
+              <option value="22">22%</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mode-bar" style="margin-top:12px;">
+          <button type="button" id="sevModeDates" class="active" onclick="setSevMode('dates')">По датам работы</button>
+          <button type="button" id="sevModeDays" onclick="setSevMode('days')">Знаю остаток дней</button>
+        </div>
+
+        <div id="sevDatesBlock">
+          <div class="grid-2">
+            <div class="field">
+              <div class="field-label"><span>Дата приёма</span></div>
+              <input type="date" id="sevHire" value="2025-06-01" onchange="calcAll()" />
+            </div>
+            <div class="field">
+              <div class="field-label"><span>Дата увольнения</span></div>
+              <input type="date" id="sevFire" value="2027-04-15" onchange="calcAll()" />
+            </div>
+          </div>
+          <div class="field" style="margin-top:10px;">
+            <div class="field-label"><span>Использовано дней отпуска за всё время</span></div>
+            <input type="number" id="sevUsedDays" value="28" min="0" step="1" oninput="calcAll()" />
+          </div>
+        </div>
+
+        <div id="sevDaysBlock" class="hidden">
+          <div class="field">
+            <div class="field-label"><span>Неиспользованные дни отпуска (можно с минусом)</span></div>
+            <input type="number" id="sevManualDays" value="14" step="0.01" oninput="calcAll()" />
+          </div>
+        </div>
+      </div>
+
+      <div class="result-hero">
+        <div class="label" id="sevHeroLabel">Компенсация на руки (после НДФЛ)</div>
+        <div class="amount" id="sevNetOut">0 ₽</div>
+        <div class="result-meta" id="sevMetaOut"></div>
+      </div>
+
+      <div class="banner warn hidden" id="sevNoteBanner"></div>
+
+      <details class="breakdown">
+        <summary>Как это посчитано? (ст. 127 ТК РФ)</summary>
+        <div class="steps" id="sevSteps"></div>
+      </details>
+    </section>
+
+    <!-- === СУРВ (СУММИРОВАННЫЙ УЧЁТ И ГРАФИК СМЕН) === -->
+    <section id="tab-surv" class="hidden">
+      <div class="card">
+        <div class="grid-2">
+          <div class="field">
+            <div class="field-label"><span>График смен</span></div>
+            <select id="survPattern" onchange="onSurvPatternChange()">
+              <option value="2-2" selected>2/2 (два через два)</option>
+              <option value="3-3">3/3 (три через три)</option>
+              <option value="1-3">1/3 (сутки через трое)</option>
+              <option value="5-2">5/2 (пятидневка)</option>
+              <option value="6-1">6/1 (шестидневка)</option>
+              <option value="2-2-3">2/2/3 (скользящий)</option>
+              <option value="custom">Свой цикл…</option>
+            </select>
+          </div>
+          <div class="field">
+            <div class="field-label"><span>Часов в смене</span></div>
+            <input type="number" id="survShiftHours" value="11" min="1" max="24" step="0.5" oninput="calcSurv()" />
+          </div>
+        </div>
+
+        <div id="survCustomRow" class="grid-2 hidden" style="margin-top:10px;">
+          <div class="field">
+            <div class="field-label"><span>Рабочих подряд</span></div>
+            <input type="number" id="survCustomWork" value="4" min="1" max="30" oninput="calcSurv()" />
+          </div>
+          <div class="field">
+            <div class="field-label"><span>Выходных подряд</span></div>
+            <input type="number" id="survCustomOff" value="2" min="1" max="30" oninput="calcSurv()" />
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:10px;">
+          <div class="field">
+            <div class="field-label"><span>Дата 1-й смены</span></div>
+            <input type="date" id="survAnchor" onchange="calcSurv()" />
+          </div>
+          <div class="field">
+            <div class="field-label"><span>Норма в неделю</span></div>
+            <select id="survWeekNorm" onchange="calcSurv()">
+              <option value="40" selected>40 ч (стандарт)</option>
+              <option value="36">36 ч (вредность / сокр.)</option>
+              <option value="24">24 ч (сокращённая)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:10px;">
+          <div class="field">
+            <div class="field-label"><span>Учётный период</span></div>
+            <select id="survPeriodType" onchange="onSurvPeriodTypeChange()">
+              <option value="month">Месяц</option>
+              <option value="quarter" selected>Квартал (3 мес.)</option>
+              <option value="half">Полугодие (6 мес.)</option>
+              <option value="year">Год (12 мес.)</option>
+            </select>
+          </div>
+          <div class="field" id="survSubPeriodWrap">
+            <div class="field-label"><span>Выбор периода</span></div>
+            <select id="survPeriodIdx" onchange="onSurvPeriodIdxChange()"></select>
+          </div>
+        </div>
+
+        <div class="hint">
+          По ст. 104 ТК РФ базовый лимит учётного периода — 1 год (для вредных условий труда — 3 месяца).
+        </div>
+      </div>
+
+      <div class="result-hero" id="survHero">
+        <div class="label" id="survHeroLabel">Баланс часов за учётный период</div>
+        <div class="amount" id="survDiffOut">0 ч</div>
+        <div class="result-meta" id="survMetaOut"></div>
+      </div>
+
+      <div class="split-grid">
+        <div class="split-box">
+          <div class="s-title">Норма (с корректировкой)</div>
+          <div class="s-val" id="survNormOut">0 ч</div>
+          <div class="s-sub" id="survNormSub">Базовая норма: 0 ч</div>
+        </div>
+        <div class="split-box">
+          <div class="s-title">Факт по графику</div>
+          <div class="s-val" id="survFactOut">0 ч</div>
+          <div class="s-sub" id="survFactSub">Смен: 0 · Праздн.: 0 ч</div>
+        </div>
+      </div>
+
+      <div class="banner hidden" id="survWarnBanner"></div>
+
+      <div class="card">
+        <div class="surv-nav">
+          <button type="button" onclick="shiftSurvViewMonth(-1)">‹</button>
+          <div class="surv-nav-title" id="survCalTitle">Январь 2027</div>
+          <button type="button" onclick="shiftSurvViewMonth(1)">›</button>
+        </div>
+
+        <div class="weekdays-row">
+          <div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div>
+        </div>
+        <div class="days-grid" id="survDaysGrid"></div>
+
+        <div class="legend">
+          <span><i class="dot" style="background:var(--primary)"></i> Смена</span>
+          <span><i class="dot" style="background:var(--red)"></i> Праздн. (×2)</span>
+          <span><i class="dot" style="background:var(--green)"></i> Отпуск</span>
+          <span><i class="dot" style="background:var(--amber)"></i> Больн.</span>
+          <span><i class="dot" style="background:var(--purple)"></i> Подработка</span>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px; gap:8px;">
+          <div class="hint" style="margin:0;">Нажмите на день, чтобы сменить статус (Отпуск / Больничный / Подработка / Выходной).</div>
+          <button type="button" class="chip" onclick="resetSurvOverrides()" style="flex-shrink:0;">Сбросить правки</button>
+        </div>
+      </div>
+
+      <details class="breakdown">
+        <summary>Как посчитан СУРВ? (ст. 99, 104, 153 ТК РФ)</summary>
+        <div class="steps" id="survSteps"></div>
+      </details>
+    </section>
+
+    <!-- === ОБРАТНАЯ СВЯЗЬ И ПОДДЕРЖКА === -->
+    <section id="tab-support" class="hidden">
+      <div class="card">
+        <div style="font-size:16px; font-weight:800; margin-bottom:6px;">☕ Поддержать проект</div>
+        <div style="font-size:13px; color:var(--text-muted); margin-bottom:10px;">
+          Калькулятор бесплатный и без навязчивой рекламы. Если он помог проверить расчётный листок или сэкономить время — можно угостить автора кофе.
+        </div>
+
+        <div class="donate-amounts">
+          <button type="button" class="donate-chip active" onclick="selectDonate(100, this)">100 ₽</button>
+          <button type="button" class="donate-chip" onclick="selectDonate(200, this)">200 ₽</button>
+          <button type="button" class="donate-chip" onclick="selectDonate(500, this)">500 ₽</button>
+          <button type="button" class="donate-chip" onclick="selectDonate(1000, this)">1000 ₽</button>
+        </div>
+
+        <div class="field" style="margin-bottom:12px;">
+          <input type="number" id="donateCustom" min="100" step="50" inputmode="numeric" placeholder="Или своя сумма (от 100 ₽)" oninput="onCustomDonateInput(this.value)" />
+          <div class="hint warn hidden" id="donateCustomHint">Минимальная сумма поддержки — 100 ₽</div>
+        </div>
+
+        <button type="button" class="action-btn donate" onclick="openDonateLink()">
+          ❤️ Поддержать (<span id="donateBtnAmt">100 ₽</span>)
+        </button>
+        <div class="hint" style="text-align:center; margin-top:8px;">
+          Откроется страница перевода ЮMoney (оплата банковской картой или с кошелька).
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="font-size:16px; font-weight:800; margin-bottom:6px;">💬 Обратная связь и идеи</div>
+        <div style="font-size:13px; color:var(--text-muted); margin-bottom:10px;">
+          Нашли неточность в расчёте или нужна новая функция (например, доплата за ночные, командировочные, северные надбавки)? Напишите напрямую автору.
+        </div>
+
+        <div class="field">
+          <div class="field-label"><span>Тема сообщения</span></div>
+          <select id="fbTopic">
+            <option value="Идея новой функции">Идея новой функции</option>
+            <option value="Ошибка в расчёте">Ошибка в расчёте</option>
+            <option value="Вопрос по ТК РФ">Вопрос по работе калькулятора</option>
+            <option value="Сотрудничество">Сотрудничество</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <div class="field-label"><span>Сообщение</span></div>
+          <textarea id="fbText" placeholder="Опишите коротко вашу идею или ошибку..."></textarea>
+        </div>
+
+        <button type="button" class="action-btn primary" onclick="sendFeedback()">
+          ✈️ Отправить в Telegram
+        </button>
+      </div>
+
+      <div class="card" style="font-size:12.5px; color:var(--text-muted);">
+        <div style="font-weight:700; color:var(--text); margin-bottom:4px;">О приложении</div>
+        Версия 2.2 · Актуальные нормы ТК РФ, ФЗ-255 и производственные календари 2026–2027 гг. Все расчёты выполняются локально на вашем устройстве и никуда не передаются.
+      </div>
+    </section>
+
+    <div class="footer-note" id="footerNote"></div>
+  </div>
+
+  <div class="bottom-bar" id="bottomBar">
+    <button type="button" class="copy-btn" id="copyBtn" onclick="copyCurrentResult()">📋 Скопировать расчёт</button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // =========================================================================
+    // НАСТРОЙКИ АВТОРА — ЗАМЕНИ НА СВОИ ССЫЛКИ ПЕРЕД ВЫГРУЗКОЙ НА GITHUB
+    // =========================================================================
+    const APP_CONFIG = {
+      // Твой Telegram username БЕЗ символа @ (сюда будут приходить сообщения из обратной связи)
+      authorTelegram: "tk_calc_support_bot",
+      // Ссылка на донат (например, Tribute: https://t.me/tribute/app?startapp=... или CloudTips / Boosty / ЮMoney)
+      donateUrl: "https://yoomoney.ru/to/4100119696143080"
+    };
+
+    const MONTHS_RU = [
+      "Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
+      "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"
+    ];
+    const MONTHS_GEN = [
+      "января", "февраля", "марта", "апреля", "мая", "июня",
+      "июля", "августа", "сентября", "октября", "ноября", "декабря"
+    ];
+    const WEEKDAYS_SHORT = ["Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб"];
+
+    // Официальные нерабочие праздничные дни РФ по ст. 112 ТК РФ (продлевают отпуск по ст. 120 ТК РФ)
+    const STATUTORY_HOLIDAYS = new Set([
+      "01-01", "01-02", "01-03", "01-04", "01-05", "01-06", "01-07", "01-08",
+      "02-23", "03-08", "05-01", "05-09", "06-12", "11-04"
+    ]);
+
+    const HOLIDAY_NAMES = {
+      "01-01": "1 янв", "01-02": "2 янв", "01-03": "3 янв", "01-04": "4 янв",
+      "01-05": "5 янв", "01-06": "6 янв", "01-07": "7 янв", "01-08": "8 янв",
+      "02-23": "23 фев", "03-08": "8 мар", "05-01": "1 мая", "05-09": "9 мая",
+      "06-12": "12 июн", "11-04": "4 ноя"
+    };
+
+    // Производственные календари 2026 и 2027 гг. (5-дневная рабочая неделя)
+    // 2026: 247 раб. дн., 4 предпраздничных -> 1972 ч при 40-час. неделе
+    // 2027: 249 раб. дн., 4 предпраздничных -> 1988 ч при 40-час. неделе
+    const YEAR_DATA = {
+      2026: {
+        mrot: 27093,
+        workDays: [15, 19, 21, 22, 19, 21, 23, 21, 22, 22, 20, 22],
+        extraOff: new Set(["2026-01-09", "2026-03-09", "2026-05-11", "2026-12-31"]),
+        workWeekends: new Set([]),
+        preHolidays: new Set(["2026-04-30", "2026-05-08", "2026-06-11", "2026-11-03"]),
+        notes: "<strong>2026 год (247 раб. / 118 вых. дней, 1 972 ч при 40-час. неделе):</strong> самые выгодные месяцы — Июль (23 раб. дн.), Апрель, Сентябрь, Октябрь и Декабрь (по 22). Самые невыгодные — Январь (15), Февраль и Май (по 19)."
+      },
+      2027: {
+        mrot: 28935,
+        workDays: [15, 19, 22, 22, 19, 21, 22, 22, 22, 21, 21, 23],
+        extraOff: new Set(["2027-02-22", "2027-05-10", "2027-06-14", "2027-11-05"]),
+        workWeekends: new Set([]),
+        preHolidays: new Set(["2027-04-30", "2027-06-11", "2027-11-03", "2027-12-31"]),
+        notes: "<strong>2027 год (249 раб. / 116 вых. дней, 1 988 ч при 40-час. неделе):</strong> самый выгодный месяц — Декабрь (23 раб. дн.), также отличны Март, Апрель, Июль, Август и Сентябрь (по 22). Самые невыгодные — Январь (15), Февраль и Май (по 19)."
+      }
+    };
+
+    const BASE_LIMITS_ALL = {
+      2023: 1917000,
+      2024: 2225000,
+      2025: 2759000,
+      2026: 2979000
+    };
+
+    let state = {
+      year: 2027,
+      tab: "vac",
+      vacSubTab: "calc",
+      incomeMode: "net",
+      ndfl: 13,
+      sevMode: "dates",
+      theme: "light",
+      donateAmount: 100,
+      survViewMonth: 0,
+      survOverrides: {},
+      lastSummaryText: ""
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function initApp() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("tk_calc_state_v6") || "{}");
+        if (saved.year === 2026 || saved.year === 2027) state.year = saved.year;
+        if (saved.incomeMode === "net" || saved.incomeMode === "gross") state.incomeMode = saved.incomeMode;
+        if (saved.ndfl) state.ndfl = Number(saved.ndfl);
+        if (saved.survOverrides && typeof saved.survOverrides === "object") state.survOverrides = saved.survOverrides;
+        if (saved.theme === "dark" || saved.theme === "light") {
+          state.theme = saved.theme;
+        } else if (window.Telegram?.WebApp?.colorScheme === "dark" || window.matchMedia("(prefers-color-scheme: dark)").matches) {
+          state.theme = "dark";
+        }
+      } catch (e) {}
+
+      if (window.Telegram?.WebApp) {
+        window.Telegram.WebApp.ready();
+        window.Telegram.WebApp.expand();
+      }
+
+      applyTheme();
+      syncNdfl(state.ndfl, true);
+      applyIncomeModeUI();
+      setYear(state.year, true);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem("tk_calc_state_v6", JSON.stringify({
+          year: state.year,
+          incomeMode: state.incomeMode,
+          ndfl: state.ndfl,
+          theme: state.theme,
+          survOverrides: state.survOverrides
+        }));
+      } catch (e) {}
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", state.theme);
+      document.getElementById("themeBtn").textContent = state.theme === "dark" ? "☀️" : "🌙";
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      applyTheme();
+      saveState();
+    }
+
+    function setYear(yr, isInit = false) {
+      state.year = yr;
+      document.getElementById("yr2026").classList.toggle("active", yr === 2026);
+      document.getElementById("yr2027").classList.toggle("active", yr === 2027);
+      document.getElementById("headerSubtitle").textContent = `Нормы и СУРВ ${yr}`;
+
+      const yData = YEAR_DATA[yr];
+      const totalWd = yData.workDays.reduce((a, b) => a + b, 0);
+      document.getElementById("footerNote").textContent =
+        `Нормы ${yr} г.: МРОТ ${fmt(yData.mrot)} ₽ · Лимиты больничного: ${fmt(BASE_LIMITS_ALL[yr - 2])} ₽ (${yr - 2}) и ${fmt(BASE_LIMITS_ALL[yr - 1])} ₽ (${yr - 1}) · ${totalWd} раб. дн. Расчёт носит справочный характер.`;
+
+      document.getElementById("vacStart").value = `${yr}-07-05`;
+      document.getElementById("vacDays").value = 14;
+
+      document.getElementById("sickStart").value = `${yr}-03-10`;
+      setSickDuration(7, true);
+
+      document.getElementById("survAnchor").value = `${yr}-01-01`;
+      populateSurvSubPeriods();
+
+      if (!isInit) saveState();
+      onSickDatesChange();
+      calcAll();
+    }
+
+    function switchTab(tab) {
+      state.tab = tab;
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
+      });
+      ["vac", "sick", "sev", "surv", "support"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
+      });
+      const showCopy = tab !== "support" && !(tab === "vac" && state.vacSubTab === "cal");
+      document.getElementById("bottomBar").classList.toggle("hidden", !showCopy);
+      calcAll();
+    }
+
+    function setVacSubTab(sub) {
+      state.vacSubTab = sub;
+      document.getElementById("vacSubCalcBtn").classList.toggle("active", sub === "calc");
+      document.getElementById("vacSubCalBtn").classList.toggle("active", sub === "cal");
+      document.getElementById("vacSubCalc").classList.toggle("hidden", sub !== "calc");
+      document.getElementById("vacSubCal").classList.toggle("hidden", sub !== "cal");
+      document.getElementById("bottomBar").classList.toggle("hidden", sub === "cal");
+      calcAll();
+    }
+
+    function setIncomeMode(mode) {
+      if (state.incomeMode === mode) return;
+      const rate = 1 - state.ndfl / 100;
+      const convert = (val) => {
+        const num = parseFloat(val) || 0;
+        if (!num) return 0;
+        return mode === "gross" ? Math.round(num / rate) : Math.round(num * rate);
+      };
+      ["vacIncome", "sevIncome", "sickY1", "sickY2"].forEach(id => {
+        const el = document.getElementById(id);
+        el.value = convert(el.value);
+      });
+      state.incomeMode = mode;
+      applyIncomeModeUI();
+      saveState();
+      calcAll();
+    }
+
+    function applyIncomeModeUI() {
+      document.querySelectorAll(".income-mode-net").forEach(b => b.classList.toggle("active", state.incomeMode === "net"));
+      document.querySelectorAll(".income-mode-gross").forEach(b => b.classList.toggle("active", state.incomeMode === "gross"));
+    }
+
+    function syncNdfl(val, skipCalc = false) {
+      state.ndfl = Number(val);
+      ["vacNdfl", "sickNdfl", "sevNdfl"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = String(state.ndfl);
+      });
+      saveState();
+      if (!skipCalc) calcAll();
+    }
+
+    function setSevMode(mode) {
+      state.sevMode = mode;
+      document.getElementById("sevModeDates").classList.toggle("active", mode === "dates");
+      document.getElementById("sevModeDays").classList.toggle("active", mode === "days");
+      document.getElementById("sevDatesBlock").classList.toggle("hidden", mode !== "dates");
+      document.getElementById("sevDaysBlock").classList.toggle("hidden", mode !== "days");
+      calcAll();
+    }
+
+    // === УТИЛИТЫ ДАТ И ФОРМАТИРОВАНИЯ ===
+    function parseISO(str) {
+      if (!str) return null;
+      const [y, m, d] = str.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function toISO(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function addDays(date, n) {
+      const d = new Date(date.getTime());
+      d.setDate(d.getDate() + n);
+      return d;
+    }
+
+    function diffDays(a, b) {
+      const utcA = Date.UTC(a.getFullYear(), a.getMonth(), a.getDate());
+      const utcB = Date.UTC(b.getFullYear(), b.getMonth(), b.getDate());
+      return Math.round((utcA - utcB) / 86400000);
+    }
+
+    function fmtDate(date) {
+      return `${date.getDate()} ${MONTHS_GEN[date.getMonth()]} ${date.getFullYear()}`;
+    }
+
+    function fmtDotDate(date) {
+      const d = String(date.getDate()).padStart(2, "0");
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      return `${d}.${m}.${date.getFullYear()}`;
+    }
+
+    function fmtDotWithDow(date) {
+      return `${fmtDotDate(date)} (${WEEKDAYS_SHORT[date.getDay()]})`;
+    }
+
+    function fmt(n, decimals = 0) {
+      return Number(n || 0).toLocaleString("ru-RU", {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    function isStatutoryHoliday(date) {
+      const mmdd = `${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+      return STATUTORY_HOLIDAYS.has(mmdd);
+    }
+
+    function getHolidayName(date) {
+      const mmdd = `${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+      return HOLIDAY_NAMES[mmdd] || mmdd;
+    }
+
+    function isWorkingDay(date) {
+      const iso = toISO(date);
+      const yData = YEAR_DATA[date.getFullYear()];
+      if (yData && yData.workWeekends.has(iso)) return true;
+      if (isStatutoryHoliday(date)) return false;
+      if (yData && yData.extraOff.has(iso)) return false;
+      const dow = date.getDay();
+      return dow !== 0 && dow !== 6;
+    }
+
+    function isPreHoliday(date) {
+      const iso = toISO(date);
+      const yData = YEAR_DATA[date.getFullYear()];
+      return !!(yData && yData.preHolidays.has(iso));
+    }
+
+    function getDayNormHours(date, weekNorm) {
+      if (!isWorkingDay(date)) return 0;
+      const base = weekNorm / 5;
+      return isPreHoliday(date) ? Math.max(0, base - 1) : base;
+    }
+
+    function getWorkDaysInMonth(year, monthIdx) {
+      if (YEAR_DATA[year]) return YEAR_DATA[year].workDays[monthIdx];
+      let cnt = 0;
+      const d = new Date(year, monthIdx, 1);
+      while (d.getMonth() === monthIdx) {
+        if (isWorkingDay(d)) cnt++;
+        d.setDate(d.getDate() + 1);
+      }
+      return cnt;
+    }
+
+    function getMrotForYear(year) {
+      if (YEAR_DATA[year]) return YEAR_DATA[year].mrot;
+      return year <= 2026 ? 27093 : 28935;
+    }
+
+    function toGross(amount) {
+      const rate = 1 - state.ndfl / 100;
+      return state.incomeMode === "net" ? amount / rate : amount;
+    }
+
+    function toNet(gross) {
+      return gross * (1 - state.ndfl / 100);
+    }
+
+    function formatIncomeHint(val) {
+      const num = parseFloat(val) || 0;
+      if (state.incomeMode === "net") {
+        return `До вычета НДФЛ (${state.ndfl}%): ≈ ${fmt(toGross(num))} ₽`;
+      }
+      return `На руки после НДФЛ (${state.ndfl}%): ≈ ${fmt(toNet(num))} ₽`;
+    }
+
+    // === ОТПУСКНЫЕ (Дата начала + Количество дней, автопродление на праздники по ст. 120 ТК РФ) ===
+    function setVacDays(n) {
+      document.getElementById("vacDays").value = n;
+      calcAll();
+    }
+
+    function calcVacation() {
+      const rawIncome = parseFloat(document.getElementById("vacIncome").value) || 0;
+      const grossMonthly = toGross(rawIncome);
+      document.getElementById("vacIncomeHint").textContent = formatIncomeHint(rawIncome);
+
+      const start = parseISO(document.getElementById("vacStart").value);
+      const paidDays = Math.max(1, Math.min(120, Math.round(parseFloat(document.getElementById("vacDays").value) || 0)));
+
+      if (!start || !paidDays) {
+        document.getElementById("vacNetOut").textContent = "—";
+        document.getElementById("vacMetaOut").textContent = "Укажите дату начала и количество дней";
+        return;
+      }
+
+      // Проходим вперёд, пока не наберём ровно paidDays оплачиваемых (не праздничных) дней
+      let cur = new Date(start.getTime());
+      let paidCount = 0;
+      let totalCalDays = 0;
+      const holidaysHit = [];
+      const workDaysLostByMonth = {};
+      let end = new Date(start.getTime());
+
+      while (paidCount < paidDays) {
+        totalCalDays++;
+        if (isStatutoryHoliday(cur)) {
+          holidaysHit.push(getHolidayName(cur));
+        } else {
+          paidCount++;
+        }
+        if (isWorkingDay(cur)) {
+          const key = `${cur.getFullYear()}-${cur.getMonth()}`;
+          workDaysLostByMonth[key] = (workDaysLostByMonth[key] || 0) + 1;
+        }
+        end = new Date(cur.getTime());
+        if (paidCount < paidDays) cur = addDays(cur, 1);
+      }
+
+      // Первый рабочий день после фактического окончания отпуска
+      let returnDate = addDays(end, 1);
+      while (!isWorkingDay(returnDate)) returnDate = addDays(returnDate, 1);
+
+      const sdzGross = grossMonthly / 29.3;
+      const vacGross = sdzGross * paidDays;
+      const ndflAmount = Math.round(vacGross * (state.ndfl / 100));
+      const vacNet = Math.round(vacGross - ndflAmount);
+
+      let lostSalaryNet = 0;
+      const monthBreakdown = [];
+      const netRate = 1 - state.ndfl / 100;
+      for (const [key, lostWd] of Object.entries(workDaysLostByMonth)) {
+        const [y, m] = key.split("-").map(Number);
+        const totalWd = getWorkDaysInMonth(y, m);
+        const wdCostNet = (grossMonthly * netRate) / totalWd;
+        const partNet = wdCostNet * lostWd;
+        lostSalaryNet += partNet;
+        monthBreakdown.push(
+          `${MONTHS_RU[m]} ${y} (${totalWd} раб. дн.): пропущено <strong>${lostWd} дн.</strong> × ${fmt(wdCostNet)} ₽ = ${fmt(partNet)} ₽ на руки`
+        );
+      }
+      lostSalaryNet = Math.round(lostSalaryNet);
+      const diffNet = vacNet - lostSalaryNet;
+      const diffPct = lostSalaryNet > 0 ? (diffNet / lostSalaryNet) * 100 : 0;
+
+      document.getElementById("vacNetOut").textContent = `${fmt(vacNet)} ₽`;
+      document.getElementById("vacMetaOut").innerHTML = `
+        <span>До НДФЛ: ${fmt(vacGross, 2)} ₽</span>
+        <span>Оплач.: ${paidDays} дн. (отдых ${totalCalDays} дн.)</span>
+      `;
+
+      const endBox = document.getElementById("vacEndBox");
+      endBox.classList.toggle("holiday-extended", holidaysHit.length > 0);
+      document.getElementById("vacEndOut").textContent = fmtDotWithDow(end);
+      document.getElementById("vacEndSub").textContent = holidaysHit.length > 0
+        ? `+${holidaysHit.length} праздн. (${holidaysHit.join(", ")}) · всего отдых ${totalCalDays} дн.`
+        : `${fmtDate(end)} · без праздников`;
+
+      document.getElementById("vacReturnOut").textContent = fmtDotWithDow(returnDate);
+      document.getElementById("vacReturnSub").textContent = fmtDate(returnDate);
+
+      const banner = document.getElementById("vacCompareBanner");
+      if (diffNet >= 0) {
+        banner.className = "banner good";
+        banner.textContent = `Выгодно: +${fmt(diffNet)} ₽ (+${fmt(diffPct, 1)}%) по сравнению с обычной зарплатой за пропущенные рабочие дни.`;
+      } else {
+        banner.className = "banner bad";
+        banner.textContent = `Невыгодно: потеря ${fmt(Math.abs(diffNet))} ₽ (${fmt(diffPct, 1)}%) по сравнению с обычной зарплатой за пропущенные рабочие дни.`;
+      }
+
+      const steps = [];
+      if (state.incomeMode === "net") {
+        steps.push(`1. Пересчёт в доход до НДФЛ (${state.ndfl}%): ${fmt(rawIncome)} ₽ ÷ ${netRate.toFixed(2).replace(".", ",")} = <strong>${fmt(grossMonthly, 2)} ₽/мес</strong>.`);
+      } else {
+        steps.push(`1. Средний доход до НДФЛ: <strong>${fmt(grossMonthly, 2)} ₽/мес</strong>.`);
+      }
+
+      let periodStep = `2. Фактический период: <strong>${fmtDotDate(start)} – ${fmtDotDate(end)}</strong> (${paidDays} оплач. дн.).`;
+      if (holidaysHit.length > 0) {
+        periodStep += ` Попали официальные праздники (ст. 112 ТК РФ): <strong>${holidaysHit.join(", ")}</strong> — они не оплачиваются и продлевают отдых на +${holidaysHit.length} дн. (всего отдых ${totalCalDays} кал. дн.).`;
+      }
+      periodStep += ` Выход на работу: <strong>${fmtDotWithDow(returnDate)}</strong>.`;
+      steps.push(periodStep);
+
+      steps.push(`3. СДЗ: ${fmt(grossMonthly, 2)} ₽ ÷ 29,3 = <strong>${fmt(sdzGross, 2)} ₽</strong>. Начислено: ${fmt(vacGross, 2)} ₽ · НДФЛ (${state.ndfl}%): ${fmt(ndflAmount)} ₽ → На руки: <strong>${fmt(vacNet)} ₽</strong>.`);
+
+      if (monthBreakdown.length > 0) {
+        steps.push(
+          `4. Потерянная зарплата за фактический период:<br>• ${monthBreakdown.join("<br>• ")}<br>` +
+          `Итого потеряно на руки: <strong>${fmt(lostSalaryNet)} ₽</strong>. Разница: <strong>${diffNet >= 0 ? "+" : ""}${fmt(diffNet)} ₽</strong>.`
+        );
+      } else {
+        steps.push(`4. В период отпуска не попало ни одного рабочего дня (только выходные и праздники).`);
+      }
+
+      document.getElementById("vacSteps").innerHTML = steps.map(s => `<div>${s}</div>`).join("");
+
+      if (state.tab === "vac" && state.vacSubTab === "calc") {
+        state.lastSummaryText =
+          `Расчёт отпускных (${fmtDotDate(start)} – ${fmtDotDate(end)}):\n` +
+          `• Оплачиваемых дней: ${paidDays} (всего отдых: ${totalCalDays} дн.` +
+          (holidaysHit.length ? `, праздники: ${holidaysHit.join(", ")}` : "") + `)\n` +
+          `• На руки: ${fmt(vacNet)} ₽ (до НДФЛ: ${fmt(vacGross, 2)} ₽)\n` +
+          `• Выход на работу: ${fmtDotWithDow(returnDate)}\n` +
+          `• Разница с зарплатой: ${diffNet >= 0 ? "+" : ""}${fmt(diffNet)} ₽ (${fmt(diffPct, 1)}%)`;
+      }
+    }
+
+    function renderCalendar() {
+      const yData = YEAR_DATA[state.year];
+      const rawIncome = parseFloat(document.getElementById("vacIncome").value) || 85000;
+      const netMonthly = state.incomeMode === "net" ? rawIncome : toNet(rawIncome);
+      const totalWd = yData.workDays.reduce((a, b) => a + b, 0);
+
+      document.getElementById("calTitle").textContent = `Выгодные месяцы (${state.year})`;
+      document.getElementById("calTotalWorkDays").textContent = `${totalWd} раб. дн.`;
+      document.getElementById("calHolidayNotes").innerHTML = yData.notes;
+
+      const grid = document.getElementById("calGrid");
+      grid.innerHTML = yData.workDays.map((wd, idx) => {
+        let cls = "mid", label = "Средне";
+        if (wd >= 22) { cls = "good"; label = "Выгодно"; }
+        else if (wd <= 19) { cls = "bad"; label = "Потеря"; }
+        const dayRateNet = netMonthly / wd;
+        return `
+          <div class="cal-item" onclick="jumpToMonth(${idx})">
+            <div class="cal-top">
+              <span class="cal-name">${MONTHS_RU[idx]}</span>
+              <span class="badge ${cls}">${label}</span>
+            </div>
+            <div class="cal-info">${wd} раб. дн. · ${fmt(dayRateNet)} ₽/дн.</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function jumpToMonth(monthIdx) {
+      const start = new Date(state.year, monthIdx, 1);
+      while (isStatutoryHoliday(start)) start.setDate(start.getDate() + 1);
+      document.getElementById("vacStart").value = toISO(start);
+      document.getElementById("vacDays").value = 14;
+      setVacSubTab("calc");
+    }
+
+    // === БОЛЬНИЧНЫЙ ===
+    function setSickDuration(days, silent = false) {
+      const start = parseISO(document.getElementById("sickStart").value) || new Date(state.year, 2, 10);
+      document.getElementById("sickEnd").value = toISO(addDays(start, days - 1));
+      if (!silent) calcAll();
+    }
+
+    function onSickDatesChange() {
+      const start = parseISO(document.getElementById("sickStart").value);
+      const baseYear = start ? start.getFullYear() : state.year;
+      document.getElementById("sickY1Label").textContent = `Доход за ${baseYear - 2} год`;
+      document.getElementById("sickY2Label").textContent = `Доход за ${baseYear - 1} год`;
+      calcAll();
+    }
+
+    function fillSickMax(idx) {
+      const start = parseISO(document.getElementById("sickStart").value);
+      const baseYear = start ? start.getFullYear() : state.year;
+      const targetYear = idx === 1 ? baseYear - 2 : baseYear - 1;
+      const limitGross = BASE_LIMITS_ALL[targetYear] || 2759000;
+      document.getElementById(idx === 1 ? "sickY1" : "sickY2").value =
+        state.incomeMode === "net" ? Math.round(toNet(limitGross)) : limitGross;
+      calcAll();
+    }
+
+    function calcSick() {
+      const start = parseISO(document.getElementById("sickStart").value);
+      const end = parseISO(document.getElementById("sickEnd").value);
+      if (!start || !end || end < start) {
+        document.getElementById("sickNetOut").textContent = "—";
+        document.getElementById("sickMetaOut").textContent = "Проверьте даты больничного";
+        return;
+      }
+
+      const baseYear = start.getFullYear();
+      const y1 = baseYear - 2, y2 = baseYear - 1;
+      const lim1 = BASE_LIMITS_ALL[y1] || 2225000;
+      const lim2 = BASE_LIMITS_ALL[y2] || 2759000;
+
+      const rawY1 = parseFloat(document.getElementById("sickY1").value) || 0;
+      const rawY2 = parseFloat(document.getElementById("sickY2").value) || 0;
+      const grossY1 = toGross(rawY1), grossY2 = toGross(rawY2);
+      const cappedY1 = Math.min(grossY1, lim1), cappedY2 = Math.min(grossY2, lim2);
+
+      const h1 = document.getElementById("sickY1Hint");
+      h1.textContent = grossY1 > lim1
+        ? `Превышен лимит ${y1} г. (${fmt(lim1)} ₽ до НДФЛ) — взята предельная база.`
+        : formatIncomeHint(rawY1) + ` · Лимит: ${fmt(lim1)} ₽`;
+      h1.className = grossY1 > lim1 ? "hint warn" : "hint";
+
+      const h2 = document.getElementById("sickY2Hint");
+      h2.textContent = grossY2 > lim2
+        ? `Превышен лимит ${y2} г. (${fmt(lim2)} ₽ до НДФЛ) — взята предельная база.`
+        : formatIncomeHint(rawY2) + ` · Лимит: ${fmt(lim2)} ₽`;
+      h2.className = grossY2 > lim2 ? "hint warn" : "hint";
+
+      const expCoef = parseFloat(document.getElementById("sickExp").value) || 1;
+      const sdzFromIncome = (cappedY1 + cappedY2) / 730;
+      const sdzFromMrot24 = (getMrotForYear(baseYear) * 24) / 730;
+      const baseSdz = Math.max(sdzFromIncome, sdzFromMrot24);
+      const dailyWithExp = baseSdz * expCoef;
+
+      let totalDays = 0, empGross = 0, sfrGross = 0, mrotAppliedDays = 0;
+      const monthLog = {};
+
+      let cur = new Date(start.getTime());
+      while (cur <= end) {
+        totalDays++;
+        const y = cur.getFullYear(), m = cur.getMonth();
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+        const mrotDayMin = getMrotForYear(y) / daysInMonth;
+        let dayPay = dailyWithExp;
+        if (dayPay < mrotDayMin) { dayPay = mrotDayMin; mrotAppliedDays++; }
+        if (totalDays <= 3) empGross += dayPay; else sfrGross += dayPay;
+
+        const key = `${MONTHS_RU[m]} ${y}`;
+        if (!monthLog[key]) monthLog[key] = { days: 0, sum: 0, minDay: mrotDayMin };
+        monthLog[key].days++;
+        monthLog[key].sum += dayPay;
+        cur = addDays(cur, 1);
+      }
+
+      const empNdfl = Math.round(empGross * (state.ndfl / 100));
+      const sfrNdfl = Math.round(sfrGross * (state.ndfl / 100));
+      const empNet = empGross - empNdfl, sfrNet = sfrGross - sfrNdfl;
+      const totalGross = empGross + sfrGross, totalNet = empNet + sfrNet;
+
+      document.getElementById("sickNetOut").textContent = `${fmt(totalNet, 2)} ₽`;
+      document.getElementById("sickMetaOut").innerHTML = `
+        <span>До НДФЛ: ${fmt(totalGross, 2)} ₽</span>
+        <span>Дней: ${totalDays}</span>
+        <span>СДЗ: ${fmt(dailyWithExp, 2)} ₽/дн.</span>
+      `;
+      document.getElementById("sickEmpNet").textContent = `${fmt(empNet, 2)} ₽`;
+      document.getElementById("sickEmpGross").textContent = `До НДФЛ: ${fmt(empGross, 2)} ₽`;
+      document.getElementById("sickSfrNet").textContent = `${fmt(sfrNet, 2)} ₽`;
+      document.getElementById("sickSfrGross").textContent = `До НДФЛ: ${fmt(sfrGross, 2)} ₽`;
+
+      const mrotBanner = document.getElementById("sickMrotBanner");
+      if (mrotAppliedDays > 0) {
+        mrotBanner.classList.remove("hidden");
+        mrotBanner.textContent = `Применена доплата до МРОТ на ${mrotAppliedDays} из ${totalDays} дн. болезни.`;
+      } else {
+        mrotBanner.classList.add("hidden");
+      }
+
+      const steps = [
+        `1. База за ${y1} и ${y2} гг.: ${fmt(cappedY1, 2)} + ${fmt(cappedY2, 2)} = <strong>${fmt(cappedY1 + cappedY2, 2)} ₽</strong>`,
+        `2. СДЗ по доходу: ${fmt(sdzFromIncome, 2)} ₽ · по МРОТ: ${fmt(sdzFromMrot24, 2)} ₽ → берём <strong>${fmt(baseSdz, 2)} ₽</strong>`,
+        `3. С учётом стажа (${Math.round(expCoef * 100)}%): <strong>${fmt(dailyWithExp, 2)} ₽/день</strong>`,
+        `4. По месяцам (до НДФЛ):<br>• ` + Object.entries(monthLog).map(([k, v]) =>
+          `${k}: ${v.days} дн. = ${fmt(v.sum, 2)} ₽ (мин. МРОТ: ${fmt(v.minDay, 2)} ₽/дн.)`
+        ).join("<br>• "),
+        `5. Итого до НДФЛ: <strong>${fmt(totalGross, 2)} ₽</strong> · НДФЛ: ${fmt(empNdfl + sfrNdfl)} ₽ → На руки: <strong>${fmt(totalNet, 2)} ₽</strong>`
+      ];
+      document.getElementById("sickSteps").innerHTML = steps.map(s => `<div>${s}</div>`).join("");
+
+      if (state.tab === "sick") {
+        state.lastSummaryText =
+          `Расчёт больничного (${fmtDotDate(start)} – ${fmtDotDate(end)}, ${totalDays} дн.):\n` +
+          `• Итого на руки: ${fmt(totalNet, 2)} ₽ (до НДФЛ: ${fmt(totalGross, 2)} ₽)\n` +
+          `• Работодатель (3 дня): ${fmt(empNet, 2)} ₽ на руки\n` +
+          `• СФР (с 4-го дня): ${fmt(sfrNet, 2)} ₽ на руки`;
+      }
+    }
+
+    // === УВОЛЬНЕНИЕ ===
+    function calcSeverance() {
+      const rawIncome = parseFloat(document.getElementById("sevIncome").value) || 0;
+      const grossMonthly = toGross(rawIncome);
+      document.getElementById("sevIncomeHint").textContent = formatIncomeHint(rawIncome);
+
+      let unusedDays = 0, detailLine = "", extraNotice = "";
+
+      if (state.sevMode === "dates") {
+        const hire = parseISO(document.getElementById("sevHire").value);
+        const fire = parseISO(document.getElementById("sevFire").value);
+        const used = parseFloat(document.getElementById("sevUsedDays").value) || 0;
+        if (!hire || !fire || fire < hire) {
+          document.getElementById("sevNetOut").textContent = "—";
+          document.getElementById("sevMetaOut").textContent = "Проверьте даты приёма и увольнения";
+          return;
+        }
+        let fullMonths = (fire.getFullYear() - hire.getFullYear()) * 12 + (fire.getMonth() - hire.getMonth());
+        let remDays = fire.getDate() - hire.getDate() + 1;
+        if (remDays < 0) {
+          fullMonths--;
+          remDays += new Date(fire.getFullYear(), fire.getMonth(), 0).getDate();
+        }
+        const roundedMonths = remDays >= 15 ? fullMonths + 1 : fullMonths;
+        const fullYears = Math.floor(roundedMonths / 12);
+        const tailMonths = roundedMonths % 12;
+        const earnedDays = fullYears * 28 + (tailMonths >= 11 ? 28 : tailMonths * (28 / 12));
+        if (tailMonths === 11) {
+          extraNotice = "Сработало правило 11 месяцев: за 11 отработанных месяцев последнего года начислены полные 28 дней.";
+        }
+        unusedDays = earnedDays - used;
+        detailLine = `Стаж: ${fullMonths} мес. ${remDays} дн. (округлено до ${roundedMonths} мес.) · Накоплено: ${fmt(earnedDays, 2)} дн. · Использовано: ${used} дн.`;
+      } else {
+        unusedDays = parseFloat(document.getElementById("sevManualDays").value) || 0;
+        detailLine = `Указанный остаток отпуска: ${fmt(unusedDays, 2)} дн.`;
+      }
+
+      const sdzGross = grossMonthly / 29.3;
+      const compGross = sdzGross * unusedDays;
+      const ndflAmount = Math.round(Math.abs(compGross) * (state.ndfl / 100));
+      const compNet = compGross >= 0 ? compGross - ndflAmount : -(Math.abs(compGross) - ndflAmount);
+
+      const heroLabel = document.getElementById("sevHeroLabel");
+      const banner = document.getElementById("sevNoteBanner");
+      if (unusedDays < 0) {
+        heroLabel.textContent = "Удержание за отпуск авансом (ориентир)";
+        document.getElementById("sevNetOut").textContent = `${fmt(compNet, 2)} ₽`;
+        banner.classList.remove("hidden");
+        banner.textContent = `Перерасход отпуска на ${fmt(Math.abs(unusedDays), 2)} дн. По ст. 137 ТК РФ удержание не может превышать 20% от финальной выплаты.`;
+      } else {
+        heroLabel.textContent = "Компенсация на руки (после НДФЛ)";
+        document.getElementById("sevNetOut").textContent = `${fmt(compNet, 2)} ₽`;
+        if (extraNotice) { banner.classList.remove("hidden"); banner.textContent = extraNotice; }
+        else banner.classList.add("hidden");
+      }
+
+      document.getElementById("sevMetaOut").innerHTML = `
+        <span>До НДФЛ: ${fmt(compGross, 2)} ₽</span>
+        <span>Остаток: ${fmt(unusedDays, 2)} дн.</span>
+        <span>СДЗ: ${fmt(sdzGross, 2)} ₽/дн.</span>
+      `;
+      document.getElementById("sevSteps").innerHTML = [
+        `1. ${detailLine}`,
+        `2. СДЗ: ${fmt(grossMonthly, 2)} / 29,3 = <strong>${fmt(sdzGross, 2)} ₽/день</strong>`,
+        `3. До НДФЛ: <strong>${fmt(compGross, 2)} ₽</strong> · НДФЛ (${state.ndfl}%): ${fmt(ndflAmount)} ₽ → На руки: <strong>${fmt(compNet, 2)} ₽</strong>`
+      ].map(s => `<div>${s}</div>`).join("");
+
+      if (state.tab === "sev") {
+        state.lastSummaryText =
+          `Компенсация при увольнении:\n` +
+          `• Остаток отпуска: ${fmt(unusedDays, 2)} дн.\n` +
+          `• На руки: ${fmt(compNet, 2)} ₽ (до НДФЛ: ${fmt(compGross, 2)} ₽)`;
+      }
+    }
+
+    // === СУРВ (СУММИРОВАННЫЙ УЧЁТ РАБОЧЕГО ВРЕМЕНИ) ===
+    function onSurvPatternChange() {
+      const p = document.getElementById("survPattern").value;
+      document.getElementById("survCustomRow").classList.toggle("hidden", p !== "custom");
+      const hEl = document.getElementById("survShiftHours");
+      if (p === "1-3") hEl.value = 24;
+      else if (p === "5-2") hEl.value = 8;
+      else if (p === "6-1") hEl.value = 7;
+      else if (p === "2-2" || p === "3-3" || p === "2-2-3") hEl.value = 11;
+      calcSurv();
+    }
+
+    function populateSurvSubPeriods() {
+      const type = document.getElementById("survPeriodType").value;
+      const sel = document.getElementById("survPeriodIdx");
+      const wrap = document.getElementById("survSubPeriodWrap");
+      sel.innerHTML = "";
+
+      if (type === "month") {
+        wrap.classList.remove("hidden");
+        MONTHS_RU.forEach((name, idx) => {
+          sel.innerHTML += `<option value="${idx}">${name} ${state.year}</option>`;
+        });
+        state.survViewMonth = 0;
+      } else if (type === "quarter") {
+        wrap.classList.remove("hidden");
+        ["I квартал (Янв–Мар)", "II квартал (Апр–Июн)", "III квартал (Июл–Сен)", "IV квартал (Окт–Дек)"].forEach((lbl, idx) => {
+          sel.innerHTML += `<option value="${idx}">${lbl}</option>`;
+        });
+        state.survViewMonth = 0;
+      } else if (type === "half") {
+        wrap.classList.remove("hidden");
+        ["1-е полугодие (Янв–Июн)", "2-е полугодие (Июл–Дек)"].forEach((lbl, idx) => {
+          sel.innerHTML += `<option value="${idx}">${lbl}</option>`;
+        });
+        state.survViewMonth = 0;
+      } else {
+        wrap.classList.add("hidden");
+        sel.innerHTML = `<option value="0">Весь ${state.year} год</option>`;
+        state.survViewMonth = 0;
+      }
+    }
+
+    function onSurvPeriodTypeChange() {
+      populateSurvSubPeriods();
+      calcSurv();
+    }
+
+    function onSurvPeriodIdxChange() {
+      const { startMonth } = getSurvPeriodRange();
+      state.survViewMonth = startMonth;
+      calcSurv();
+    }
+
+    function getSurvPeriodRange() {
+      const type = document.getElementById("survPeriodType").value;
+      const idx = Number(document.getElementById("survPeriodIdx").value) || 0;
+      let startMonth = 0, endMonth = 11, label = `${state.year} год`;
+      if (type === "month") {
+        startMonth = idx; endMonth = idx; label = `${MONTHS_RU[idx]} ${state.year}`;
+      } else if (type === "quarter") {
+        startMonth = idx * 3; endMonth = startMonth + 2; label = `${idx + 1}-й квартал ${state.year}`;
+      } else if (type === "half") {
+        startMonth = idx * 6; endMonth = startMonth + 5; label = `${idx + 1}-е полугодие ${state.year}`;
+      }
+      const start = new Date(state.year, startMonth, 1);
+      const end = new Date(state.year, endMonth + 1, 0);
+      return { start, end, startMonth, endMonth, label };
+    }
+
+    function isScheduledWorkDay(date, pattern, anchorDate) {
+      if (pattern === "5-2") return isWorkingDay(date);
+      if (pattern === "6-1") {
+        if (isStatutoryHoliday(date)) return false;
+        return date.getDay() !== 0;
+      }
+      const delta = diffDays(date, anchorDate);
+      let cycle = [];
+      if (pattern === "2-2") cycle = [1, 1, 0, 0];
+      else if (pattern === "3-3") cycle = [1, 1, 1, 0, 0, 0];
+      else if (pattern === "1-3") cycle = [1, 0, 0, 0];
+      else if (pattern === "2-2-3") cycle = [1, 1, 0, 0, 1, 1, 1, 0, 0, 1, 1, 0, 0, 0];
+      else {
+        const w = Math.max(1, parseInt(document.getElementById("survCustomWork").value, 10) || 2);
+        const o = Math.max(1, parseInt(document.getElementById("survCustomOff").value, 10) || 2);
+        cycle = Array(w).fill(1).concat(Array(o).fill(0));
+      }
+      const mod = ((delta % cycle.length) + cycle.length) % cycle.length;
+      return cycle[mod] === 1;
+    }
+
+    function getDayStatus(date, pattern, anchorDate) {
+      const iso = toISO(date);
+      const manual = state.survOverrides[iso];
+      if (manual) return { status: manual, isManual: true };
+      const scheduled = isScheduledWorkDay(date, pattern, anchorDate);
+      return { status: scheduled ? "work" : "off", isManual: false };
+    }
+
+    function toggleSurvDay(iso) {
+      const pattern = document.getElementById("survPattern").value;
+      const anchor = parseISO(document.getElementById("survAnchor").value) || new Date(state.year, 0, 1);
+      const date = parseISO(iso);
+      const scheduled = isScheduledWorkDay(date, pattern, anchor);
+      const cur = state.survOverrides[iso];
+
+      const order = ["auto", "vac", "sick", "extra", "off"];
+      const currentKey = cur || "auto";
+      let nextIdx = (order.indexOf(currentKey) + 1) % order.length;
+      if (order[nextIdx] === "off" && !scheduled) nextIdx = (nextIdx + 1) % order.length;
+      if (order[nextIdx] === "extra" && scheduled) nextIdx = (nextIdx + 1) % order.length;
+
+      const next = order[nextIdx];
+      if (next === "auto") delete state.survOverrides[iso];
+      else state.survOverrides[iso] = next;
+
+      saveState();
+      calcSurv();
+    }
+
+    function resetSurvOverrides() {
+      const { start, end } = getSurvPeriodRange();
+      let cur = new Date(start.getTime());
+      while (cur <= end) {
+        delete state.survOverrides[toISO(cur)];
+        cur = addDays(cur, 1);
+      }
+      saveState();
+      calcSurv();
+      showToast("Ручные правки за период сброшены");
+    }
+
+    function shiftSurvViewMonth(delta) {
+      const { startMonth, endMonth } = getSurvPeriodRange();
+      let next = state.survViewMonth + delta;
+      if (next < startMonth) next = endMonth;
+      if (next > endMonth) next = startMonth;
+      state.survViewMonth = next;
+      renderSurvCalendar();
+    }
+
+    function calcSurv() {
+      const pattern = document.getElementById("survPattern").value;
+      const shiftHours = parseFloat(document.getElementById("survShiftHours").value) || 11;
+      const weekNorm = parseFloat(document.getElementById("survWeekNorm").value) || 40;
+      const anchor = parseISO(document.getElementById("survAnchor").value) || new Date(state.year, 0, 1);
+      const range = getSurvPeriodRange();
+
+      if (state.survViewMonth < range.startMonth || state.survViewMonth > range.endMonth) {
+        state.survViewMonth = range.startMonth;
+      }
+
+      let baseNormHours = 0, absentNormReduction = 0;
+      let totalFactHours = 0, regularHours = 0, holidayHours = 0;
+      let shiftCount = 0, vacDays = 0, sickDays = 0, extraShifts = 0;
+
+      let cur = new Date(range.start.getTime());
+      while (cur <= range.end) {
+        const dayNorm = getDayNormHours(cur, weekNorm);
+        baseNormHours += dayNorm;
+
+        const { status } = getDayStatus(cur, pattern, anchor);
+        if (status === "vac") {
+          vacDays++;
+          absentNormReduction += dayNorm;
+        } else if (status === "sick") {
+          sickDays++;
+          absentNormReduction += dayNorm;
+        } else if (status === "work" || status === "extra") {
+          shiftCount++;
+          if (status === "extra") extraShifts++;
+          const hrs = (pattern === "5-2" && status === "work" && isPreHoliday(cur))
+            ? Math.max(0, shiftHours - 1)
+            : shiftHours;
+          totalFactHours += hrs;
+          if (isStatutoryHoliday(cur)) holidayHours += hrs;
+          else regularHours += hrs;
+        }
+        cur = addDays(cur, 1);
+      }
+
+      const personalNorm = Math.max(0, baseNormHours - absentNormReduction);
+      const balance = regularHours - personalNorm;
+      const rawDiff = totalFactHours - personalNorm;
+
+      const hero = document.getElementById("survHero");
+      hero.classList.remove("hero-good", "hero-warn", "hero-bad");
+      let diffLabel = "";
+      if (Math.abs(balance) < 0.01) {
+        hero.classList.add("hero-good");
+        diffLabel = "Ровно в норме (0 ч)";
+      } else if (balance > 0) {
+        hero.classList.add(balance > 120 ? "hero-bad" : "hero-warn");
+        diffLabel = `Переработка: +${fmt(balance, 1)} ч`;
+      } else {
+        hero.classList.add("hero-warn");
+        diffLabel = `Недоработка: ${fmt(balance, 1)} ч`;
+      }
+
+      document.getElementById("survHeroLabel").textContent = `СУРВ · ${range.label}`;
+      document.getElementById("survDiffOut").textContent = diffLabel;
+      document.getElementById("survMetaOut").innerHTML = `
+        <span>Смен: ${shiftCount}</span>
+        <span>Праздничных (×2): ${fmt(holidayHours, 1)} ч</span>
+        <span>Всего часов: ${fmt(totalFactHours, 1)} ч</span>
+      `;
+
+      document.getElementById("survNormOut").textContent = `${fmt(personalNorm, 1)} ч`;
+      document.getElementById("survNormSub").textContent = absentNormReduction > 0
+        ? `База ${fmt(baseNormHours, 1)} ч − ${fmt(absentNormReduction, 1)} ч (отпуск/больн.)`
+        : `Базовая норма ${weekNorm} ч/нед.`;
+
+      document.getElementById("survFactOut").textContent = `${fmt(totalFactHours, 1)} ч`;
+      document.getElementById("survFactSub").textContent = `Обычн.: ${fmt(regularHours, 1)} ч · Праздн.: ${fmt(holidayHours, 1)} ч`;
+
+      const warn = document.getElementById("survWarnBanner");
+      if (balance > 120) {
+        warn.className = "banner bad";
+        warn.textContent = `Превышен годовой лимит сверхурочных (ст. 99 ТК РФ — не более 120 ч в год)! Текущая переработка: ${fmt(balance, 1)} ч.`;
+      } else if (balance > 0) {
+        warn.className = "banner warn";
+        warn.textContent = `Сверхурочные ${fmt(balance, 1)} ч оплачиваются по ст. 152 ТК РФ: первые 2 часа — не менее ×1,5, остальные — не менее ×2. Праздничные ${fmt(holidayHours, 1)} ч учтены отдельно (ст. 153 ТК РФ).`;
+      } else if (balance < -0.01) {
+        warn.className = "banner warn";
+        warn.textContent = `Недоработка ${fmt(Math.abs(balance), 1)} ч. По ст. 155 ТК РФ, если график составил работодатель, недоработка по вине работодателя оплачивается не ниже среднего заработка.`;
+      } else {
+        warn.className = "banner good";
+        warn.textContent = `График идеально укладывается в норму рабочего времени за ${range.label}.`;
+      }
+
+      const steps = [
+        `1. Базовая производственная норма за ${range.label} (${weekNorm} ч/нед., с учётом предпраздничных −1 ч): <strong>${fmt(baseNormHours, 1)} ч</strong>`,
+        absentNormReduction > 0
+          ? `2. Корректировка нормы на отпуск (${vacDays} дн.) и больничный (${sickDays} дн.): −${fmt(absentNormReduction, 1)} ч → личная норма <strong>${fmt(personalNorm, 1)} ч</strong>`
+          : `2. Отсутствий в периоде нет → личная норма <strong>${fmt(personalNorm, 1)} ч</strong>`,
+        `3. Всего отработано по графику: ${shiftCount} смен (в т.ч. подработок: ${extraShifts}) = <strong>${fmt(totalFactHours, 1)} ч</strong>`,
+        `4. Из них в официальные праздники (ст. 153 ТК РФ, двойная оплата сразу, не идут в сверхурочные): <strong>${fmt(holidayHours, 1)} ч</strong>`,
+        `5. Баланс для расчёта сверхурочных: ${fmt(regularHours, 1)} − ${fmt(personalNorm, 1)} = <strong>${balance >= 0 ? "+" : ""}${fmt(balance, 1)} ч</strong> (общая разница с учётом праздников: ${rawDiff >= 0 ? "+" : ""}${fmt(rawDiff, 1)} ч)`
+      ];
+      document.getElementById("survSteps").innerHTML = steps.map(s => `<div>${s}</div>`).join("");
+
+      if (state.tab === "surv") {
+        state.lastSummaryText =
+          `Расчёт СУРВ (${range.label}, график ${pattern}, смена ${shiftHours} ч):\n` +
+          `• Норма часов: ${fmt(personalNorm, 1)} ч\n` +
+          `• Отработано всего: ${fmt(totalFactHours, 1)} ч (${shiftCount} смен)\n` +
+          `• Праздничные (×2 отдельно): ${fmt(holidayHours, 1)} ч\n` +
+          `• Итог: ${diffLabel}`;
+      }
+
+      renderSurvCalendar();
+    }
+
+    function renderSurvCalendar() {
+      const pattern = document.getElementById("survPattern").value;
+      const shiftHours = parseFloat(document.getElementById("survShiftHours").value) || 11;
+      const anchor = parseISO(document.getElementById("survAnchor").value) || new Date(state.year, 0, 1);
+
+      const m = state.survViewMonth;
+      const y = state.year;
+      document.getElementById("survCalTitle").textContent = `${MONTHS_RU[m]} ${y}`;
+
+      const firstDay = new Date(y, m, 1);
+      const lastDay = new Date(y, m + 1, 0);
+      const startOffset = (firstDay.getDay() + 6) % 7;
+
+      let html = "";
+      for (let i = 0; i < startOffset; i++) html += `<div class="day-cell empty"></div>`;
+
+      for (let d = 1; d <= lastDay.getDate(); d++) {
+        const date = new Date(y, m, d);
+        const iso = toISO(date);
+        const { status, isManual } = getDayStatus(date, pattern, anchor);
+        const isHol = isStatutoryHoliday(date);
+
+        let cls = "day-cell", tag = "";
+        if (status === "work") {
+          const hrs = (pattern === "5-2" && isPreHoliday(date)) ? Math.max(0, shiftHours - 1) : shiftHours;
+          cls += isHol ? " is-holiday-work" : " is-work";
+          tag = isHol ? `${hrs}ч×2` : `${hrs}ч`;
+        } else if (status === "extra") {
+          cls += " is-extra";
+          tag = `+${shiftHours}ч`;
+        } else if (status === "vac") {
+          cls += " is-vac";
+          tag = "Отп";
+        } else if (status === "sick") {
+          cls += " is-sick";
+          tag = "Бол";
+        } else {
+          if (isHol || date.getDay() === 0 || date.getDay() === 6) cls += " is-off-holiday";
+          tag = isHol ? "Прз" : "вых";
+        }
+        if (isManual) cls += " is-manual";
+
+        html += `
+          <div class="${cls}" onclick="toggleSurvDay('${iso}')">
+            <span class="d-num">${d}</span>
+            <span class="d-tag">${tag}</span>
+          </div>
+        `;
+      }
+      document.getElementById("survDaysGrid").innerHTML = html;
+    }
+
+    // === ОБРАТНАЯ СВЯЗЬ И ПОДДЕРЖКА ===
+    function selectDonate(amt, btn) {
+      state.donateAmount = amt;
+      document.querySelectorAll(".donate-chip").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      const customEl = document.getElementById("donateCustom");
+      if (customEl) customEl.value = "";
+      const hintEl = document.getElementById("donateCustomHint");
+      if (hintEl) hintEl.classList.add("hidden");
+      document.getElementById("donateBtnAmt").textContent = `${fmt(amt)} ₽`;
+    }
+
+    function onCustomDonateInput(val) {
+      const hintEl = document.getElementById("donateCustomHint");
+      const btnAmtEl = document.getElementById("donateBtnAmt");
+      const raw = String(val || "").trim();
+
+      if (!raw) {
+        const firstChip = document.querySelector(".donate-chip");
+        selectDonate(100, firstChip);
+        return;
+      }
+
+      document.querySelectorAll(".donate-chip").forEach(b => b.classList.remove("active"));
+      const num = Math.round(parseFloat(raw));
+
+      if (!num || num < 100) {
+        state.donateAmount = 0;
+        hintEl.classList.remove("hidden");
+        btnAmtEl.textContent = "от 100 ₽";
+      } else {
+        state.donateAmount = num;
+        hintEl.classList.add("hidden");
+        btnAmtEl.textContent = `${fmt(num)} ₽`;
+      }
+    }
+
+    function openDonateLink() {
+      let url = APP_CONFIG.donateUrl;
+      if (url.includes("YOUR_TELEGRAM_USERNAME")) {
+        showToast("Укажите ссылку для донатов в APP_CONFIG.donateUrl внутри index.html");
+        return;
+      }
+      if (!state.donateAmount || state.donateAmount < 100) {
+        showToast("Минимальная сумма поддержки — 100 ₽");
+        const customEl = document.getElementById("donateCustom");
+        if (customEl) customEl.focus();
+        return;
+      }
+      if (url.includes("yoomoney.ru/to/") && state.donateAmount) {
+        url = `${url.replace(/\/+$/, "")}/${state.donateAmount}`;
+      }
+      if (window.Telegram?.WebApp?.openTelegramLink && url.startsWith("https://t.me/")) {
+        window.Telegram.WebApp.openTelegramLink(url);
+      } else if (window.Telegram?.WebApp?.openLink) {
+        window.Telegram.WebApp.openLink(url);
+      } else {
+        window.open(url, "_blank");
+      }
+    }
+
+    function sendFeedback() {
+      const topic = document.getElementById("fbTopic").value;
+      const text = (document.getElementById("fbText").value || "").trim();
+      if (!text) {
+        showToast("Напишите пару слов в поле сообщения перед отправкой");
+        return;
+      }
+      if (APP_CONFIG.authorTelegram === "YOUR_TELEGRAM_USERNAME") {
+        showToast("Укажите ваш логин в APP_CONFIG.authorTelegram внутри index.html");
+        return;
+      }
+      const fullMsg = `[Калькулятор ТК РФ · ${topic}]\n${text}`;
+      const tgUrl = `https://t.me/${APP_CONFIG.authorTelegram}?text=${encodeURIComponent(fullMsg)}`;
+      if (window.Telegram?.WebApp?.openTelegramLink) {
+        window.Telegram.WebApp.openTelegramLink(tgUrl);
+      } else {
+        window.open(tgUrl, "_blank");
+      }
+    }
+
+    function calcAll() {
+      calcVacation();
+      renderCalendar();
+      calcSick();
+      calcSeverance();
+      calcSurv();
+    }
+
+    async function copyCurrentResult() {
+      const btn = document.getElementById("copyBtn");
+      try {
+        await navigator.clipboard.writeText(state.lastSummaryText);
+        btn.textContent = "✅ Скопировано!";
+        setTimeout(() => { btn.textContent = "📋 Скопировать расчёт"; }, 1800);
+      } catch (e) {
+        showToast("Не удалось скопировать — попробуйте выделить текст вручную");
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
