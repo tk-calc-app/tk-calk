@@ -906,7 +906,7 @@
             <input type="number" id="sevUsedDays" value="28" min="0" step="1" oninput="calcAll()" />
           </div>
           <details class="inline-spoiler" id="sevExclSpoiler">
-            <summary>Были прогулы, отпуск за свой счёт или по уходу?</summary>
+            <summary>Были прогулы, отпуск за свой счёт или отпуск по уходу за ребенком?</summary>
             <div class="grid-2">
               <div class="field">
                 <div class="field-label"><span>За свой счёт (дней)</span></div>
@@ -914,7 +914,7 @@
                 <div class="hint" id="sevUnpaidHint">Свыше 14 дн. в рабочем году</div>
               </div>
               <div class="field">
-                <div class="field-label"><span>Прогулы, по уходу и др.</span></div>
+                <div class="field-label"><span>Прогулы, отпуск по уходу за ребенком и др.</span></div>
                 <input type="number" id="sevOtherExclDays" value="0" min="0" step="1" oninput="calcAll()" />
                 <div class="hint">Вычитаются все дни сразу</div>
               </div>
@@ -1836,7 +1836,7 @@
         unusedDays = earnedDays - used;
         const exclParts = [];
         if (unpaidExcluded > 0) exclParts.push(`за свой счёт сверх 14 дн.: ${unpaidExcluded} дн.`);
-        if (otherExclDays > 0) exclParts.push(`прогулы/уход и др.: ${otherExclDays} дн.`);
+        if (otherExclDays > 0) exclParts.push(`прогулы, отпуск по уходу за ребенком и др.: ${otherExclDays} дн.`);
         const exclNote = excludedDays > 0 ? ` (исключено ${excludedDays} дн. по ст. 121 ТК РФ: ${exclParts.join(", ")})` : "";
         detailLine = `Отпускной стаж${exclNote}: ${fullMonths} мес. ${remDays} дн. (округлено до ${roundedMonths} мес.) · Накоплено: ${fmt(earnedDays, 2)} дн. · Использовано: ${used} дн.`;
       } else {
