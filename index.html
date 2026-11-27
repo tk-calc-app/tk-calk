@@ -1533,9 +1533,8 @@
         if (paidCount < paidDays) cur = addDays(cur, 1);
       }
 
-      // Первый рабочий день после фактического окончания отпуска
-      let returnDate = addDays(end, 1);
-      while (!isWorkingDay(returnDate)) returnDate = addDays(returnDate, 1);
+      // Следующий календарный день после фактического окончания отпуска
+      const returnDate = addDays(end, 1);
 
       const sdzGross = grossMonthly / 29.3;
       const vacGross = sdzGross * paidDays;
@@ -1572,7 +1571,7 @@
         : `${fmtDate(end)} · без праздников`;
 
       document.getElementById("vacReturnOut").textContent = fmtDotWithDow(returnDate);
-      document.getElementById("vacReturnSub").textContent = fmtDate(returnDate);
+      document.getElementById("vacReturnSub").textContent = `${fmtDate(returnDate)} · если по графику это не выходной день`;
 
       const banner = document.getElementById("vacCompareBanner");
       if (diffNet >= 0) {
@@ -1594,7 +1593,7 @@
       if (holidaysHit.length > 0) {
         periodStep += ` Попали официальные праздники (ст. 112 ТК РФ): <strong>${holidaysHit.join(", ")}</strong> — они не оплачиваются и продлевают отдых на +${holidaysHit.length} дн. (всего отдых ${totalCalDays} кал. дн.).`;
       }
-      periodStep += ` Выход на работу: <strong>${fmtDotWithDow(returnDate)}</strong>.`;
+      periodStep += ` Следующий день после отпуска: <strong>${fmtDotWithDow(returnDate)}</strong> (выход на работу зависит от вашего графика).`;
       steps.push(periodStep);
 
       steps.push(`3. СДЗ: ${fmt(grossMonthly, 2)} ₽ ÷ 29,3 = <strong>${fmt(sdzGross, 2)} ₽</strong>. Начислено: ${fmt(vacGross, 2)} ₽ · НДФЛ (${state.ndfl}%): ${fmt(ndflAmount)} ₽ → На руки: <strong>${fmt(vacNet)} ₽</strong>.`);
@@ -1616,7 +1615,7 @@
           `• Оплачиваемых дней: ${paidDays} (всего отдых: ${totalCalDays} дн.` +
           (holidaysHit.length ? `, праздники: ${holidaysHit.join(", ")}` : "") + `)\n` +
           `• На руки: ${fmt(vacNet)} ₽ (до НДФЛ: ${fmt(vacGross, 2)} ₽)\n` +
-          `• Выход на работу: ${fmtDotWithDow(returnDate)}\n` +
+          `• Следующий день после отпуска: ${fmtDotWithDow(returnDate)} (с учётом графика)\n` +
           `• Разница с зарплатой: ${diffNet >= 0 ? "+" : ""}${fmt(diffNet)} ₽ (${fmt(diffPct, 1)}%)`;
       }
     }
