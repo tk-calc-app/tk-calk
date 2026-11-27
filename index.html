@@ -1568,10 +1568,10 @@
       document.getElementById("vacEndOut").textContent = fmtDotWithDow(end);
       document.getElementById("vacEndSub").textContent = holidaysHit.length > 0
         ? `+${holidaysHit.length} праздн. (${holidaysHit.join(", ")}) · всего отдых ${totalCalDays} дн.`
-        : `${fmtDate(end)} · без праздников`;
+        : "Без праздников";
 
       document.getElementById("vacReturnOut").textContent = fmtDotWithDow(returnDate);
-      document.getElementById("vacReturnSub").textContent = `${fmtDate(returnDate)} · если по графику это не выходной день`;
+      document.getElementById("vacReturnSub").textContent = "если по графику это не выходной день";
 
       const banner = document.getElementById("vacCompareBanner");
       if (diffNet >= 0) {
