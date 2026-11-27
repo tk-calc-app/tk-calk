@@ -210,6 +210,58 @@
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
     }
 
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding: 8px 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 40px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .switch-slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background: var(--border);
+      transition: 0.2s;
+      border-radius: 999px;
+    }
+    .switch-slider::before {
+      position: absolute;
+      content: "";
+      height: 16px;
+      width: 16px;
+      left: 3px;
+      bottom: 3px;
+      background: #fff;
+      transition: 0.2s;
+      border-radius: 50%;
+    }
+    .switch input:checked + .switch-slider {
+      background: var(--primary);
+    }
+    .switch input:checked + .switch-slider::before {
+      transform: translateX(18px);
+    }
+
     .field { margin-bottom: 12px; }
     .field:last-child { margin-bottom: 0; }
     .field-label {
@@ -689,9 +741,12 @@
 
       <div id="vacSubCalc">
         <div class="card">
-          <div class="mode-bar">
-            <button type="button" class="income-mode-net" onclick="setIncomeMode('net')">На руки (чистыми)</button>
-            <button type="button" class="income-mode-gross" onclick="setIncomeMode('gross')">До вычета (НДФЛ)</button>
+          <div class="toggle-row">
+            <span>Рассчитать сумму до вычета НДФЛ</span>
+            <label class="switch">
+              <input type="checkbox" class="before-ndfl-toggle" onchange="setBeforeNdfl(this.checked)" />
+              <span class="switch-slider"></span>
+            </label>
           </div>
 
           <div class="grid-2">
@@ -785,11 +840,6 @@
     <!-- === БОЛЬНИЧНЫЙ === -->
     <section id="tab-sick" class="hidden">
       <div class="card">
-        <div class="mode-bar">
-          <button type="button" class="income-mode-net" onclick="setIncomeMode('net')">На руки (чистыми)</button>
-          <button type="button" class="income-mode-gross" onclick="setIncomeMode('gross')">До вычета (НДФЛ)</button>
-        </div>
-
         <div class="grid-2">
           <div class="field">
             <div class="field-label"><span>Начало болезни</span></div>
@@ -807,6 +857,14 @@
           <button type="button" class="chip" onclick="setSickDuration(10)">10 дн.</button>
           <button type="button" class="chip" onclick="setSickDuration(14)">14 дн.</button>
         </div>
+
+          <div class="toggle-row">
+            <span>Рассчитать сумму до вычета НДФЛ</span>
+            <label class="switch">
+              <input type="checkbox" class="before-ndfl-toggle" onchange="setBeforeNdfl(this.checked)" />
+              <span class="switch-slider"></span>
+            </label>
+          </div>
 
         <div class="field">
           <div class="field-label"><span id="sickY1Label">Доход за 2025 год</span></div>
@@ -878,10 +936,13 @@
     <!-- === УВОЛЬНЕНИЕ === -->
     <section id="tab-sev" class="hidden">
       <div class="card">
-        <div class="mode-bar">
-          <button type="button" class="income-mode-net" onclick="setIncomeMode('net')">На руки (чистыми)</button>
-          <button type="button" class="income-mode-gross" onclick="setIncomeMode('gross')">До вычета (НДФЛ)</button>
-        </div>
+          <div class="toggle-row">
+            <span>Рассчитать сумму до вычета НДФЛ</span>
+            <label class="switch">
+              <input type="checkbox" class="before-ndfl-toggle" onchange="setBeforeNdfl(this.checked)" />
+              <span class="switch-slider"></span>
+            </label>
+          </div>
 
         <div class="grid-2">
           <div class="field">
@@ -1221,7 +1282,7 @@
       year: 2027,
       tab: "vac",
       vacSubTab: "calc",
-      incomeMode: "net",
+      beforeNdfl: false,
       ndfl: 13,
       sevMode: "dates",
       theme: "light",
@@ -1244,7 +1305,7 @@
       try {
         const saved = JSON.parse(localStorage.getItem("tk_calc_state_v6") || "{}");
         if (saved.year === 2026 || saved.year === 2027) state.year = saved.year;
-        if (saved.incomeMode === "net" || saved.incomeMode === "gross") state.incomeMode = saved.incomeMode;
+        if (typeof saved.beforeNdfl === "boolean") state.beforeNdfl = saved.beforeNdfl;
         if (saved.ndfl) state.ndfl = Number(saved.ndfl);
         if (saved.survOverrides && typeof saved.survOverrides === "object") state.survOverrides = saved.survOverrides;
         if (saved.theme === "dark" || saved.theme === "light") {
@@ -1261,7 +1322,7 @@
 
       applyTheme();
       syncNdfl(state.ndfl, true);
-      applyIncomeModeUI();
+      applyBeforeNdflUI();
       setYear(state.year, true);
     }
 
@@ -1269,7 +1330,7 @@
       try {
         localStorage.setItem("tk_calc_state_v6", JSON.stringify({
           year: state.year,
-          incomeMode: state.incomeMode,
+          beforeNdfl: state.beforeNdfl,
           ndfl: state.ndfl,
           theme: state.theme,
           survOverrides: state.survOverrides
@@ -1336,27 +1397,17 @@
       calcAll();
     }
 
-    function setIncomeMode(mode) {
-      if (state.incomeMode === mode) return;
-      const rate = 1 - state.ndfl / 100;
-      const convert = (val) => {
-        const num = parseFloat(val) || 0;
-        if (!num) return 0;
-        return mode === "gross" ? Math.round(num / rate) : Math.round(num * rate);
-      };
-      ["vacIncome", "sevIncome", "sickY1", "sickY2"].forEach(id => {
-        const el = document.getElementById(id);
-        el.value = convert(el.value);
-      });
-      state.incomeMode = mode;
-      applyIncomeModeUI();
+    function setBeforeNdfl(checked) {
+      state.beforeNdfl = Boolean(checked);
+      applyBeforeNdflUI();
       saveState();
       calcAll();
     }
 
-    function applyIncomeModeUI() {
-      document.querySelectorAll(".income-mode-net").forEach(b => b.classList.toggle("active", state.incomeMode === "net"));
-      document.querySelectorAll(".income-mode-gross").forEach(b => b.classList.toggle("active", state.incomeMode === "gross"));
+    function applyBeforeNdflUI() {
+      document.querySelectorAll(".before-ndfl-toggle").forEach(el => {
+        el.checked = state.beforeNdfl;
+      });
     }
 
     function syncNdfl(val, skipCalc = false) {
@@ -1474,8 +1525,9 @@
     }
 
     function toGross(amount) {
+      if (state.beforeNdfl) return amount;
       const rate = 1 - state.ndfl / 100;
-      return state.incomeMode === "net" ? amount / rate : amount;
+      return rate > 0 ? amount / rate : amount;
     }
 
     function toNet(gross) {
@@ -1484,10 +1536,10 @@
 
     function formatIncomeHint(val) {
       const num = parseFloat(val) || 0;
-      if (state.incomeMode === "net") {
-        return `До вычета НДФЛ (${state.ndfl}%): ≈ ${fmt(toGross(num))} ₽`;
+      if (state.beforeNdfl) {
+        return `На руки после НДФЛ (${state.ndfl}%): ≈ ${fmt(toNet(num))} ₽`;
       }
-      return `На руки после НДФЛ (${state.ndfl}%): ≈ ${fmt(toNet(num))} ₽`;
+      return `До вычета НДФЛ (${state.ndfl}%): ≈ ${fmt(toGross(num))} ₽`;
     }
 
     // === ОТПУСКНЫЕ (Дата начала + Количество дней, автопродление на праздники по ст. 120 ТК РФ) ===
@@ -1541,24 +1593,33 @@
       const ndflAmount = Math.round(vacGross * (state.ndfl / 100));
       const vacNet = Math.round(vacGross - ndflAmount);
 
-      let lostSalaryNet = 0;
+      let lostSalary = 0;
       const monthBreakdown = [];
       const netRate = 1 - state.ndfl / 100;
+      const baseFactor = state.beforeNdfl ? 1 : netRate;
+      const unitLabel = state.beforeNdfl ? "до НДФЛ" : "на руки";
       for (const [key, lostWd] of Object.entries(workDaysLostByMonth)) {
         const [y, m] = key.split("-").map(Number);
         const totalWd = getWorkDaysInMonth(y, m);
-        const wdCostNet = (grossMonthly * netRate) / totalWd;
-        const partNet = wdCostNet * lostWd;
-        lostSalaryNet += partNet;
+        const wdCost = (grossMonthly * baseFactor) / totalWd;
+        const part = wdCost * lostWd;
+        lostSalary += part;
         monthBreakdown.push(
-          `${MONTHS_RU[m]} ${y} (${totalWd} раб. дн.): пропущено <strong>${lostWd} дн.</strong> × ${fmt(wdCostNet)} ₽ = ${fmt(partNet)} ₽ на руки`
+          `${MONTHS_RU[m]} ${y} (${totalWd} раб. дн.): пропущено <strong>${lostWd} дн.</strong> × ${fmt(wdCost)} ₽ = ${fmt(part)} ₽ ${unitLabel}`
         );
       }
-      lostSalaryNet = Math.round(lostSalaryNet);
-      const diffNet = vacNet - lostSalaryNet;
-      const diffPct = lostSalaryNet > 0 ? (diffNet / lostSalaryNet) * 100 : 0;
+      lostSalary = Math.round(lostSalary);
+      const shownVac = state.beforeNdfl ? Math.round(vacGross) : vacNet;
+      const diffVal = shownVac - lostSalary;
+      const diffPct = lostSalary > 0 ? (diffVal / lostSalary) * 100 : 0;
 
-      document.getElementById("vacNetOut").textContent = `${fmt(vacNet)} ₽`;
+      const vacHeroLabel = document.querySelector("#tab-vac .result-hero .label");
+      if (vacHeroLabel) {
+        vacHeroLabel.textContent = state.beforeNdfl
+          ? "Отпускные до вычета НДФЛ"
+          : "Отпускные на руки (после НДФЛ)";
+      }
+      document.getElementById("vacNetOut").textContent = `${fmt(shownVac)} ₽`;
       document.getElementById("vacMetaOut").innerHTML = `
         <div class="result-disclaimer">Из-за нюансов расчёта среднего заработка за 12 месяцев (больничные, прошлые отпуска, премии) итоговая сумма может отличаться.</div>
       `;
@@ -1574,16 +1635,16 @@
       document.getElementById("vacReturnSub").textContent = "если по графику это не выходной день";
 
       const banner = document.getElementById("vacCompareBanner");
-      if (diffNet >= 0) {
+      if (diffVal >= 0) {
         banner.className = "banner good";
-        banner.textContent = `Выгодно: +${fmt(diffNet)} ₽ (+${fmt(diffPct, 1)}%) по сравнению с обычной зарплатой за пропущенные рабочие дни.`;
+        banner.textContent = `Выгодно: +${fmt(diffVal)} ₽ (+${fmt(diffPct, 1)}%) по сравнению с обычной зарплатой за пропущенные рабочие дни.`;
       } else {
         banner.className = "banner bad";
-        banner.textContent = `Невыгодно: потеря ${fmt(Math.abs(diffNet))} ₽ (${fmt(diffPct, 1)}%) по сравнению с обычной зарплатой за пропущенные рабочие дни.`;
+        banner.textContent = `Невыгодно: потеря ${fmt(Math.abs(diffVal))} ₽ (${fmt(diffPct, 1)}%) по сравнению с обычной зарплатой за пропущенные рабочие дни.`;
       }
 
       const steps = [];
-      if (state.incomeMode === "net") {
+      if (!state.beforeNdfl) {
         steps.push(`1. Пересчёт в доход до НДФЛ (${state.ndfl}%): ${fmt(rawIncome)} ₽ ÷ ${netRate.toFixed(2).replace(".", ",")} = <strong>${fmt(grossMonthly, 2)} ₽/мес</strong>.`);
       } else {
         steps.push(`1. Средний доход до НДФЛ: <strong>${fmt(grossMonthly, 2)} ₽/мес</strong>.`);
@@ -1596,12 +1657,16 @@
       periodStep += ` Следующий день после отпуска: <strong>${fmtDotWithDow(returnDate)}</strong> (выход на работу зависит от вашего графика).`;
       steps.push(periodStep);
 
-      steps.push(`3. СДЗ: ${fmt(grossMonthly, 2)} ₽ ÷ 29,3 = <strong>${fmt(sdzGross, 2)} ₽</strong>. Начислено: ${fmt(vacGross, 2)} ₽ · НДФЛ (${state.ndfl}%): ${fmt(ndflAmount)} ₽ → На руки: <strong>${fmt(vacNet)} ₽</strong>.`);
+      if (state.beforeNdfl) {
+        steps.push(`3. СДЗ: ${fmt(grossMonthly, 2)} ₽ ÷ 29,3 = <strong>${fmt(sdzGross, 2)} ₽</strong>. Сумма до вычета НДФЛ: <strong>${fmt(vacGross, 2)} ₽</strong>.`);
+      } else {
+        steps.push(`3. СДЗ: ${fmt(grossMonthly, 2)} ₽ ÷ 29,3 = <strong>${fmt(sdzGross, 2)} ₽</strong>. Начислено: ${fmt(vacGross, 2)} ₽ · НДФЛ (${state.ndfl}%): ${fmt(ndflAmount)} ₽ → На руки: <strong>${fmt(vacNet)} ₽</strong>.`);
+      }
 
       if (monthBreakdown.length > 0) {
         steps.push(
           `4. Потерянная зарплата за фактический период:<br>• ${monthBreakdown.join("<br>• ")}<br>` +
-          `Итого потеряно на руки: <strong>${fmt(lostSalaryNet)} ₽</strong>. Разница: <strong>${diffNet >= 0 ? "+" : ""}${fmt(diffNet)} ₽</strong>.`
+          `Итого потеряно ${unitLabel}: <strong>${fmt(lostSalary)} ₽</strong>. Разница: <strong>${diffVal >= 0 ? "+" : ""}${fmt(diffVal)} ₽</strong>.`
         );
       } else {
         steps.push(`4. В период отпуска не попало ни одного рабочего дня (только выходные и праздники).`);
@@ -1614,16 +1679,17 @@
           `Расчёт отпускных (${fmtDotDate(start)} – ${fmtDotDate(end)}):\n` +
           `• Оплачиваемых дней: ${paidDays} (всего отдых: ${totalCalDays} дн.` +
           (holidaysHit.length ? `, праздники: ${holidaysHit.join(", ")}` : "") + `)\n` +
-          `• На руки: ${fmt(vacNet)} ₽ (до НДФЛ: ${fmt(vacGross, 2)} ₽)\n` +
+          (state.beforeNdfl
+            ? `• До вычета НДФЛ: ${fmt(vacGross, 2)} ₽\n`
+            : `• На руки: ${fmt(vacNet)} ₽ (до НДФЛ: ${fmt(vacGross, 2)} ₽)\n`) +
           `• Следующий день после отпуска: ${fmtDotWithDow(returnDate)} (с учётом графика)\n` +
-          `• Разница с зарплатой: ${diffNet >= 0 ? "+" : ""}${fmt(diffNet)} ₽ (${fmt(diffPct, 1)}%)`;
+          `• Разница с зарплатой: ${diffVal >= 0 ? "+" : ""}${fmt(diffVal)} ₽ (${fmt(diffPct, 1)}%)`;
       }
     }
-
     function renderCalendar() {
       const yData = YEAR_DATA[state.year];
       const rawIncome = parseFloat(document.getElementById("vacIncome").value) || 85000;
-      const netMonthly = state.incomeMode === "net" ? rawIncome : toNet(rawIncome);
+      const netMonthly = state.beforeNdfl ? toNet(rawIncome) : rawIncome;
       const totalWd = yData.workDays.reduce((a, b) => a + b, 0);
 
       document.getElementById("calTitle").textContent = `Выгодные месяцы (${state.year})`;
@@ -1677,7 +1743,7 @@
       const targetYear = idx === 1 ? baseYear - 2 : baseYear - 1;
       const limitGross = BASE_LIMITS_ALL[targetYear] || 2759000;
       document.getElementById(idx === 1 ? "sickY1" : "sickY2").value =
-        state.incomeMode === "net" ? Math.round(toNet(limitGross)) : limitGross;
+        state.beforeNdfl ? limitGross : Math.round(toNet(limitGross));
       calcAll();
     }
 
@@ -1743,16 +1809,20 @@
       const empNet = empGross - empNdfl, sfrNet = sfrGross - sfrNdfl;
       const totalGross = empGross + sfrGross, totalNet = empNet + sfrNet;
 
-      document.getElementById("sickNetOut").textContent = `${fmt(totalNet, 2)} ₽`;
-      document.getElementById("sickMetaOut").innerHTML = `
-        <span>До НДФЛ: ${fmt(totalGross, 2)} ₽</span>
-        <span>Дней: ${totalDays}</span>
-        <span>СДЗ: ${fmt(dailyWithExp, 2)} ₽/дн.</span>
-      `;
-      document.getElementById("sickEmpNet").textContent = `${fmt(empNet, 2)} ₽`;
-      document.getElementById("sickEmpGross").textContent = `До НДФЛ: ${fmt(empGross, 2)} ₽`;
-      document.getElementById("sickSfrNet").textContent = `${fmt(sfrNet, 2)} ₽`;
-      document.getElementById("sickSfrGross").textContent = `До НДФЛ: ${fmt(sfrGross, 2)} ₽`;
+      const sickHeroLabel = document.querySelector("#tab-sick .result-hero .label");
+      if (sickHeroLabel) {
+        sickHeroLabel.textContent = state.beforeNdfl
+          ? "Больничный до вычета НДФЛ (итого)"
+          : "Больничный на руки (итого)";
+      }
+      document.getElementById("sickNetOut").textContent = `${fmt(state.beforeNdfl ? totalGross : totalNet, 2)} ₽`;
+      document.getElementById("sickMetaOut").innerHTML = state.beforeNdfl
+        ? `<span>На руки: ${fmt(totalNet, 2)} ₽</span><span>Дней: ${totalDays}</span><span>СДЗ: ${fmt(dailyWithExp, 2)} ₽/дн.</span>`
+        : `<span>До НДФЛ: ${fmt(totalGross, 2)} ₽</span><span>Дней: ${totalDays}</span><span>СДЗ: ${fmt(dailyWithExp, 2)} ₽/дн.</span>`;
+      document.getElementById("sickEmpNet").textContent = `${fmt(state.beforeNdfl ? empGross : empNet, 2)} ₽`;
+      document.getElementById("sickEmpGross").textContent = state.beforeNdfl ? `На руки: ${fmt(empNet, 2)} ₽` : `До НДФЛ: ${fmt(empGross, 2)} ₽`;
+      document.getElementById("sickSfrNet").textContent = `${fmt(state.beforeNdfl ? sfrGross : sfrNet, 2)} ₽`;
+      document.getElementById("sickSfrGross").textContent = state.beforeNdfl ? `На руки: ${fmt(sfrNet, 2)} ₽` : `До НДФЛ: ${fmt(sfrGross, 2)} ₽`;
 
       const mrotBanner = document.getElementById("sickMrotBanner");
       if (mrotAppliedDays > 0) {
@@ -1769,19 +1839,24 @@
         `4. По месяцам (до НДФЛ):<br>• ` + Object.entries(monthLog).map(([k, v]) =>
           `${k}: ${v.days} дн. = ${fmt(v.sum, 2)} ₽ (мин. МРОТ: ${fmt(v.minDay, 2)} ₽/дн.)`
         ).join("<br>• "),
-        `5. Итого до НДФЛ: <strong>${fmt(totalGross, 2)} ₽</strong> · НДФЛ: ${fmt(empNdfl + sfrNdfl)} ₽ → На руки: <strong>${fmt(totalNet, 2)} ₽</strong>`
+        state.beforeNdfl
+          ? `5. Итого до вычета НДФЛ: <strong>${fmt(totalGross, 2)} ₽</strong> (на руки после НДФЛ: ${fmt(totalNet, 2)} ₽)`
+          : `5. Итого до НДФЛ: <strong>${fmt(totalGross, 2)} ₽</strong> · НДФЛ: ${fmt(empNdfl + sfrNdfl)} ₽ → На руки: <strong>${fmt(totalNet, 2)} ₽</strong>`
       ];
       document.getElementById("sickSteps").innerHTML = steps.map(s => `<div>${s}</div>`).join("");
 
       if (state.tab === "sick") {
         state.lastSummaryText =
           `Расчёт больничного (${fmtDotDate(start)} – ${fmtDotDate(end)}, ${totalDays} дн.):\n` +
-          `• Итого на руки: ${fmt(totalNet, 2)} ₽ (до НДФЛ: ${fmt(totalGross, 2)} ₽)\n` +
-          `• Работодатель (3 дня): ${fmt(empNet, 2)} ₽ на руки\n` +
-          `• СФР (с 4-го дня): ${fmt(sfrNet, 2)} ₽ на руки`;
+          (state.beforeNdfl
+            ? `• Итого до вычета НДФЛ: ${fmt(totalGross, 2)} ₽ (на руки: ${fmt(totalNet, 2)} ₽)\n` +
+              `• Работодатель (3 дня): ${fmt(empGross, 2)} ₽ до НДФЛ\n` +
+              `• СФР (с 4-го дня): ${fmt(sfrGross, 2)} ₽ до НДФЛ`
+            : `• Итого на руки: ${fmt(totalNet, 2)} ₽ (до НДФЛ: ${fmt(totalGross, 2)} ₽)\n` +
+              `• Работодатель (3 дня): ${fmt(empNet, 2)} ₽ на руки\n` +
+              `• СФР (с 4-го дня): ${fmt(sfrNet, 2)} ₽ на руки`);
       }
     }
-
     // === УВОЛЬНЕНИЕ ===
     function calcSeverance() {
       const rawIncome = parseFloat(document.getElementById("sevIncome").value) || 0;
@@ -1863,29 +1938,34 @@
       const ndflAmount = Math.round(Math.abs(compGross) * (state.ndfl / 100));
       const compNet = compGross >= 0 ? compGross - ndflAmount : -(Math.abs(compGross) - ndflAmount);
 
+      const shownSev = state.beforeNdfl ? compGross : compNet;
       const heroLabel = document.getElementById("sevHeroLabel");
       const banner = document.getElementById("sevNoteBanner");
       if (unusedDays < 0) {
-        heroLabel.textContent = "Удержание за отпуск авансом (ориентир)";
-        document.getElementById("sevNetOut").textContent = `${fmt(compNet, 2)} ₽`;
+        heroLabel.textContent = state.beforeNdfl
+          ? "Удержание за отпуск авансом (до НДФЛ)"
+          : "Удержание за отпуск авансом (ориентир)";
+        document.getElementById("sevNetOut").textContent = `${fmt(shownSev, 2)} ₽`;
         banner.classList.remove("hidden");
         banner.textContent = `Перерасход отпуска на ${fmt(Math.abs(unusedDays), 2)} дн. По ст. 137 ТК РФ удержание не может превышать 20% от финальной выплаты.`;
       } else {
-        heroLabel.textContent = "Компенсация на руки (после НДФЛ)";
-        document.getElementById("sevNetOut").textContent = `${fmt(compNet, 2)} ₽`;
+        heroLabel.textContent = state.beforeNdfl
+          ? "Компенсация до вычета НДФЛ"
+          : "Компенсация на руки (после НДФЛ)";
+        document.getElementById("sevNetOut").textContent = `${fmt(shownSev, 2)} ₽`;
         if (extraNotice) { banner.classList.remove("hidden"); banner.textContent = extraNotice; }
         else banner.classList.add("hidden");
       }
 
-      document.getElementById("sevMetaOut").innerHTML = `
-        <span>До НДФЛ: ${fmt(compGross, 2)} ₽</span>
-        <span>Остаток: ${fmt(unusedDays, 2)} дн.</span>
-        <span>СДЗ: ${fmt(sdzGross, 2)} ₽/дн.</span>
-      `;
+      document.getElementById("sevMetaOut").innerHTML = state.beforeNdfl
+        ? `<span>На руки: ${fmt(compNet, 2)} ₽</span><span>Остаток: ${fmt(unusedDays, 2)} дн.</span><span>СДЗ: ${fmt(sdzGross, 2)} ₽/дн.</span>`
+        : `<span>До НДФЛ: ${fmt(compGross, 2)} ₽</span><span>Остаток: ${fmt(unusedDays, 2)} дн.</span><span>СДЗ: ${fmt(sdzGross, 2)} ₽/дн.</span>`;
       document.getElementById("sevSteps").innerHTML = [
         `1. ${detailLine}`,
         `2. СДЗ: ${fmt(grossMonthly, 2)} / 29,3 = <strong>${fmt(sdzGross, 2)} ₽/день</strong>`,
-        `3. До НДФЛ: <strong>${fmt(compGross, 2)} ₽</strong> · НДФЛ (${state.ndfl}%): ${fmt(ndflAmount)} ₽ → На руки: <strong>${fmt(compNet, 2)} ₽</strong>`
+        state.beforeNdfl
+          ? `3. Сумма до вычета НДФЛ: <strong>${fmt(compGross, 2)} ₽</strong> (на руки после НДФЛ ${state.ndfl}%: ${fmt(compNet, 2)} ₽)`
+          : `3. До НДФЛ: <strong>${fmt(compGross, 2)} ₽</strong> · НДФЛ (${state.ndfl}%): ${fmt(ndflAmount)} ₽ → На руки: <strong>${fmt(compNet, 2)} ₽</strong>`
       ].map(s => `<div>${s}</div>`).join("");
 
       if (state.tab === "sev") {
@@ -1894,10 +1974,11 @@
           `Компенсация при увольнении:\n` +
           exclLine +
           `• Остаток отпуска: ${fmt(unusedDays, 2)} дн.\n` +
-          `• На руки: ${fmt(compNet, 2)} ₽ (до НДФЛ: ${fmt(compGross, 2)} ₽)`;
+          (state.beforeNdfl
+            ? `• До вычета НДФЛ: ${fmt(compGross, 2)} ₽ (на руки: ${fmt(compNet, 2)} ₽)`
+            : `• На руки: ${fmt(compNet, 2)} ₽ (до НДФЛ: ${fmt(compGross, 2)} ₽)`);
       }
     }
-
     // === СУРВ (СУММИРОВАННЫЙ УЧЁТ РАБОЧЕГО ВРЕМЕНИ) ===
     function onSurvPatternChange() {
       const p = document.getElementById("survPattern").value;
